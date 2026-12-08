@@ -2247,7 +2247,7 @@ signed char display_setup(unsigned short size_x, unsigned short size_y, unsigned
 
 
     // Remember how big our display is...
-    if(native_size) SDL_GetWindowSize(main_window, &size_x, &size_y);   // The window may be smaller than the desktop (menu bar...)
+    if(native_size) { int nw = 0, nh = 0; SDL_GetWindowSize(main_window, &nw, &nh); if(nw > 0 && nh > 0) { size_x = nw; size_y = nh; } }   // The window may be smaller than the desktop (menu bar...)
     screen_x = size_x;
     screen_y = size_y;
     virtual_y = 300.0f;
