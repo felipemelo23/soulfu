@@ -24,6 +24,21 @@ int Refresh()
     self.image = "FILE:=BONES1.RGB"
   if(self.misc7 == 3)
     self.image = "FILE:=BONES2.RGB"
+  if(self.misc7 == 4)
+    self.image = "FILE:=FLOWER0.RGB"
+  if(self.misc7 == 5)
+    self.image = "FILE:=FLOWER1.RGB"
+  if(self.misc7 == 6)
+    self.image = "FILE:=MUSHRM0.RGB"
+  if(self.misc7 == 7)
+    self.image = "FILE:=MUSHRM1.RGB"
+  if(self.misc7 == 8)
+    self.image = "FILE:=ROCK0.RGB"
+  if(self.misc7 == 9)
+    self.image = "FILE:=ROCK1.RGB"
+  if(self.misc7 > 3)
+    self.width = 2.4
+    self.length = 2.4
   self.spin = 0
 
 

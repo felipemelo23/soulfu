@@ -19,6 +19,67 @@ import sys
 OUT = sys.argv[1] if len(sys.argv) > 1 else "datadir/FOREST000.SRF"
 rnd = random.Random(20261208)
 
+# Size variants: a plopped DDD takes its size from the 2 byte scale in its header (feet = coord *
+# scale / 20000), so we make copies of existing models with another scale or shape.
+import os
+DATADIR = os.path.dirname(os.path.abspath(OUT))
+TREE_VARIANTS = [("TREESM.DDD", 15), ("TREE.DDD", 17), ("TREE.DDD", 17), ("TREEMD.DDD", 19), ("TREELG.DDD", 21)]
+
+
+def ddd_read(name):
+    return open(os.path.join(DATADIR, name), "rb").read()
+
+
+def ddd_write(name, data):
+    open(os.path.join(DATADIR, name), "wb").write(data)
+
+
+def ddd_layout(d):
+    """Returns (nv, ntv, nj, nb, vertex_offset, offset_after_triangle_lists)."""
+    o = 12
+    nv, ntv, nj, nb = struct.unpack_from(">HHHH", d, o)
+    o += 8
+    vo = o
+    o += 9 * nv + 4 * ntv
+    for _ in range(4):
+        mode = d[o]
+        o += 1
+        if mode:
+            n = struct.unpack_from(">H", d, o + 2)[0]
+            o += 4 + 12 * n
+    return nv, ntv, nj, nb, vo, o
+
+
+_tree = ddd_read("TREE.DDD")
+assert struct.unpack_from(">H", _tree, 0)[0] == 17
+for _name, _scale in TREE_VARIANTS:
+    if _name != "TREE.DDD":
+        ddd_write(_name, struct.pack(">H", _scale) + _tree[2:])
+
+
+def squashed(src, scale, zfactor):
+    """Copy of a stalagmite with its height reduced: looks like a boulder."""
+    d = bytearray(ddd_read(src))
+    nv, ntv, nj, nb, vo, _ = ddd_layout(bytes(d))
+    struct.pack_into(">H", d, 0, scale)
+    for i in range(nv):
+        z = struct.unpack_from(">h", d, vo + 9 * i + 4)[0]
+        struct.pack_into(">h", d, vo + 9 * i + 4, int(z * zfactor))
+    return bytes(d)
+
+
+ROCKS = [("ROCKA.DDD", "STALAG00.DDD", 6, 0.5), ("ROCKB.DDD", "STALAG02.DDD", 5, 0.5), ("ROCKC.DDD", "STALAG01.DDD", 6, 0.45)]
+for _n, _src2, _sc, _zf in ROCKS:
+    ddd_write(_n, squashed(_src2, _sc, _zf))
+
+
+
+
+
+def tree_obj(x, y):
+    name = rnd.choice(TREE_VARIANTS)[0]
+    return (name, 0x01, 0, rnd.randrange(256), x, y, z_at(x, y, False) - 0.3)
+
 FT = 256  # units per foot
 
 
@@ -135,10 +196,13 @@ tex_names[11], tex_flags[11] = "=MPBR00A", NOLINE | ALPHATRANS
 tex_names[12], tex_flags[12] = "MPFL05A", NOLINE | FLOORTEX
 tex_names[13], tex_flags[13] = "MPBR05A", NOLINE | ALPHATRANS
 # plopped DDD models use slots 16+nibble
-tex_names[16], tex_flags[16] = "DYELLOW", SMOOTH            # tree trunk (solid)
+tex_names[16], tex_flags[16] = "DYELLOW", NOSHADOW | SMOOTH   # tree trunk (solid).  SMOOTH+NOSHADOW makes room_draw fade it when it is in front of the player
 tex_names[17], tex_flags[17] = "DGREEN", NOHEIGHT | NOSHADOW | SMOOTH   # leaves (walk under them)
 tex_names[18], tex_flags[18] = "DGREEN", NOHEIGHT | NOSHADOW | SMOOTH
 tex_names[19], tex_flags[19] = "DYELLOW", NOHEIGHT | NOSHADOW | SMOOTH
+tex_names[20], tex_flags[20] = "DRED", NOHEIGHT | NOSHADOW | SMOOTH      # rose head
+tex_names[21], tex_flags[21] = "DYELLOW", NOHEIGHT | NOSHADOW | SMOOTH   # yellow rose head
+tex_names[22], tex_flags[22] = "MPWL01B", SMOOTH                         # rocks (solid)
 tex_names[28], tex_flags[28] = "FLOOR", 13                           # same as arena/town
 tex_names[29], tex_flags[29] = "DECAL", 21
 tex_names[30], tex_flags[30] = "WATER", 3
@@ -183,7 +247,7 @@ for i in range(n):
             continue
         if far_enough(x, y, 9.0, placed):
             placed.append((x, y))
-            objects.append(("TREE.DDD", 0x01, 0, 0, x, y, z_at(x, y, False) - 0.3))
+            objects.append(tree_obj(x, y))
 # scattered trees inside, leaving a clearing near the door and the middle
 for _ in range(60):
     r = rnd.uniform(0.15, 0.95)
@@ -197,7 +261,7 @@ for _ in range(60):
         continue
     if far_enough(x, y, 18.0, placed):
         placed.append((x, y))
-        objects.append(("TREE.DDD", 0x01, 0, 0, x, y, z_at(x, y, False) - 0.3))
+        objects.append(tree_obj(x, y))
 
 trees = len(objects)
 # Bushes
@@ -215,6 +279,62 @@ for _ in range(400):
         objects.append(("BUSH.DDD", 0x11, 0x11, 0, x, y, z_at(x, y, False)))
         bushes += 1
         if bushes >= 12:
+            break
+
+# Rocks: a big one with a couple of small ones next to it
+rocks = 0
+for _ in range(200):
+    a = rnd.uniform(0, 2 * math.pi)
+    r = rnd.uniform(0.25, 0.95)
+    x, y = math.cos(a) * RX * r, math.sin(a) * RY * r
+    if not inside(x, y, 8.0) or (x > DOOR_X - 30 and abs(y) < 20) or math.hypot(x, y) < 10:
+        continue
+    if not far_enough(x, y, 9.0, placed):
+        continue
+    placed.append((x, y))
+    big = rnd.choice(["ROCKB.DDD", "ROCKC.DDD"])
+    objects.append((big, 0x66, 0x66, rnd.randrange(256), x, y, z_at(x, y, False) - 0.2))
+    for _k in range(rnd.randint(1, 2)):
+        ox, oy = x + rnd.uniform(-4.5, 4.5), y + rnd.uniform(-4.5, 4.5)
+        if inside(ox, oy, 4.0) and far_enough(ox, oy, 3.0, placed):
+            placed.append((ox, oy))
+            objects.append(("ROCKA.DDD", 0x66, 0x66, rnd.randrange(256), ox, oy, z_at(ox, oy, False) - 0.1))
+    rocks += 1
+    if rocks >= 9:
+        break
+
+# Sprites (PFLUFF particles, see datadir/PFLUFF.SRC): 4 blue flower, 5 yellow flower, 6/7 mushrooms,
+# 8/9 small rocks.  Flowers come in patches, the rest is scattered.
+SPRITE_H = 1.2          # half of the sprite size: the particle position is its center
+flowers = 0
+for _ in range(60):
+    a = rnd.uniform(0, 2 * math.pi)
+    r = rnd.uniform(0.15, 0.9)
+    cx_, cy_ = math.cos(a) * RX * r, math.sin(a) * RY * r
+    if not inside(cx_, cy_, 10.0) or (cx_ > DOOR_X - 30 and abs(cy_) < 12):
+        continue
+    kind = rnd.choice([4, 5])
+    pts = []
+    for _k in range(rnd.randint(4, 7)):
+        x, y = cx_ + rnd.uniform(-4.0, 4.0), cy_ + rnd.uniform(-4.0, 4.0)
+        if inside(x, y, 6.0) and far_enough(x, y, 3.0, placed) and far_enough(x, y, 1.8, pts):
+            pts.append((x, y))
+            objects.append(("PFLUFF.RUN", 0xF0 | kind, 0, 0, x, y, z_at(x, y, False) + SPRITE_H))
+            flowers += 1
+    if flowers >= 40:
+        break
+extras = 0
+for _ in range(300):
+    a = rnd.uniform(0, 2 * math.pi)
+    r = rnd.uniform(0.1, 0.95)
+    x, y = math.cos(a) * RX * r, math.sin(a) * RY * r
+    if not inside(x, y, 6.0) or (x > DOOR_X - 30 and abs(y) < 12):
+        continue
+    if far_enough(x, y, 4.0, placed):
+        placed.append((x, y))
+        objects.append(("PFLUFF.RUN", 0xF0 | rnd.choice([6, 7, 8, 9]), 0, 0, x, y, z_at(x, y, False) + SPRITE_H))
+        extras += 1
+        if extras >= 30:
             break
 
 # Mushrooms (character) and flowers are optional decoration; kept out to stay under MAX_CHARACTER.
@@ -349,4 +469,4 @@ data = header + body
 with open(OUT, "wb") as f:
     f.write(data)
 print(f"{OUT}: {len(data)} bytes, {len(verts)} vertices, {len(tris)} triangles, outline {n} walls, "
-      f"{trees} trees, {bushes} bushes, door wall index {DOOR_WALL}")
+      f"{trees} trees, {bushes} bushes, {rocks} rocks, {flowers} flowers, {extras} mushrooms/pebbles, door wall index {DOOR_WALL}")
