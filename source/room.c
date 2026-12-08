@@ -25,6 +25,14 @@
 #define EXTERIOR_TEX_VERTEX         1
 #define EXTERIOR_TRIANGLE           2
 unsigned short global_num_vertex = 0;
+// One entry per DDD model plopped into the room (trees, bushes...), so a whole model can fade as one...
+#define MAX_ROOM_PLOP 512
+unsigned short room_num_plop = 0;
+unsigned short room_plop_first_vertex[MAX_ROOM_PLOP];
+unsigned short room_plop_num_vertex[MAX_ROOM_PLOP];
+float room_plop_center_xyz[MAX_ROOM_PLOP][3];
+float room_plop_radius[MAX_ROOM_PLOP];
+unsigned char room_plop_alpha[MAX_ROOM_PLOP];
 unsigned short global_num_tex_vertex = 0;
 unsigned short global_num_triangle = 0;
 unsigned short global_room_active_group = 0;
@@ -70,6 +78,12 @@ unsigned short global_room_active_group = 0;
 #define ROOM_TEXTURE_FLAG_NOSHADOW   32
 #define ROOM_TEXTURE_FLAG_PAPERDOLL  64
 #define ROOM_TEXTURE_FLAG_SMOOTH     128
+// Foliage: textures with both SMOOTH and NOSHADOW (and no ALPHATRANS/NODRAW) fade out when they are between
+// the camera and the player (trees in the forest).  No other room uses that combination of flags.
+#define ROOM_TEXTURE_FLAG_FADE_MASK  (ROOM_TEXTURE_FLAG_SMOOTH | ROOM_TEXTURE_FLAG_NOSHADOW)
+#define ROOM_FADE_CORE       0.6f   // A model whose center is closer than this (times its radius) to the camera->player line is at minimum alpha
+#define ROOM_FADE_FULL       1.15f  // ...and farther than this (times its radius) it is fully opaque
+#define ROOM_FADE_MIN_ALPHA  115
 
 //-----------------------------------------------------------------------------------------------
 #define MAX_ROOM_WELDABLE_VERTEX 128
@@ -313,6 +327,8 @@ unsigned char* room_ddd_plop_function(unsigned char function, unsigned char* wri
     unsigned short num_bone;
     unsigned short flags;
     float scale, temp;
+    unsigned short plop_index;
+    float plop_min_xyz[3], plop_max_xyz[3];
 
 
 //log_message("");
@@ -370,6 +386,16 @@ unsigned char* room_ddd_plop_function(unsigned char function, unsigned char* wri
     // Handle the vertex add function...
     if(function == EXTERIOR_VERTEX)
     {
+        // Remember which vertices belong to this model, and how big it is...
+        plop_index = room_num_plop;
+        if(plop_index < MAX_ROOM_PLOP)
+        {
+            room_plop_first_vertex[plop_index] = global_num_vertex;
+            room_plop_num_vertex[plop_index] = num_vertex;
+            room_num_plop++;
+        }
+        plop_min_xyz[X] = plop_min_xyz[Y] = plop_min_xyz[Z] = 1000000.0f;
+        plop_max_xyz[X] = plop_max_xyz[Y] = plop_max_xyz[Z] = -1000000.0f;
         // For each vertex of base model...
         repeat(i, num_vertex)
         {
@@ -411,6 +437,22 @@ unsigned char* room_ddd_plop_function(unsigned char function, unsigned char* wri
             *(write) = lighting_multiplier;  write++;  // Final lighting value (generated every draw cycle)
 //log_message("INFO:   Added DDD vertex %d as Room vertex %d (%f, %f, %f)", i, global_num_vertex, x, y, z);
             global_num_vertex++;
+            if(x < plop_min_xyz[X]) { plop_min_xyz[X] = x; }
+            if(y < plop_min_xyz[Y]) { plop_min_xyz[Y] = y; }
+            if(z < plop_min_xyz[Z]) { plop_min_xyz[Z] = z; }
+            if(x > plop_max_xyz[X]) { plop_max_xyz[X] = x; }
+            if(y > plop_max_xyz[Y]) { plop_max_xyz[Y] = y; }
+            if(z > plop_max_xyz[Z]) { plop_max_xyz[Z] = z; }
+        }
+        if(plop_index < MAX_ROOM_PLOP && num_vertex > 0)
+        {
+            room_plop_center_xyz[plop_index][X] = (plop_min_xyz[X] + plop_max_xyz[X]) * 0.5f;
+            room_plop_center_xyz[plop_index][Y] = (plop_min_xyz[Y] + plop_max_xyz[Y]) * 0.5f;
+            room_plop_center_xyz[plop_index][Z] = (plop_min_xyz[Z] + plop_max_xyz[Z]) * 0.5f;
+            x = plop_max_xyz[X] - plop_min_xyz[X];
+            y = plop_max_xyz[Y] - plop_min_xyz[Y];
+            z = plop_max_xyz[Z] - plop_min_xyz[Z];
+            room_plop_radius[plop_index] = ((float) sqrt(x*x + y*y + z*z)) * 0.5f;
         }
     }
     else
@@ -2428,6 +2470,7 @@ unsigned char room_uncompress(unsigned char* srf_file, unsigned char* destinatio
     // Now add in all the new vertices using our magic little function...
     global_num_vertex = num_vertex;
     write = room_exterior_wall_function(EXTERIOR_VERTEX, srf_file, write, vertex_data, NULL, ddd_wall_door_file, door_wall_list, rotation);
+    room_num_plop = 0;
     write = room_plop_all_function(EXTERIOR_VERTEX, write, destination_buffer, srf_file, ddd_wall_door_file, object_group, rotation);
     *((unsigned short*) num_write) = global_num_vertex;
 
@@ -6319,6 +6362,94 @@ unsigned char room_find_best_wall(unsigned char* data, unsigned char allow_botto
 
 
 //-----------------------------------------------------------------------------------------------
+#define room_texture_fades(FLAGS) ((((FLAGS) & ROOM_TEXTURE_FLAG_FADE_MASK) == ROOM_TEXTURE_FLAG_FADE_MASK) && !((FLAGS) & (ROOM_TEXTURE_FLAG_ALPHATRANS | ROOM_TEXTURE_FLAG_NODRAW)))
+void room_fade_setup(void)
+{
+    // <ZZ> Finds, for every plopped model (tree, bush...), how transparent it should be this frame...
+    //      A model is faded as a whole when it is between the camera and the camera's target (the player)...
+    float vector_xyz[3], v[3], length_squared, t, d, radius;
+    unsigned short i;
+    unsigned char alpha;
+
+    vector_xyz[X] = target_xyz[X] - camera_xyz[X];
+    vector_xyz[Y] = target_xyz[Y] - camera_xyz[Y];
+    vector_xyz[Z] = target_xyz[Z] - camera_xyz[Z];
+    length_squared = vector_xyz[X]*vector_xyz[X] + vector_xyz[Y]*vector_xyz[Y] + vector_xyz[Z]*vector_xyz[Z];
+    repeat(i, room_num_plop)
+    {
+        alpha = 255;
+        if(length_squared > 1.0f)
+        {
+            v[X] = room_plop_center_xyz[i][X] - camera_xyz[X];
+            v[Y] = room_plop_center_xyz[i][Y] - camera_xyz[Y];
+            v[Z] = room_plop_center_xyz[i][Z] - camera_xyz[Z];
+            t = (v[X]*vector_xyz[X] + v[Y]*vector_xyz[Y] + v[Z]*vector_xyz[Z]) / length_squared;
+            if(t > 0.0f && t < 0.95f)
+            {
+                v[X] -= vector_xyz[X]*t;
+                v[Y] -= vector_xyz[Y]*t;
+                v[Z] -= vector_xyz[Z]*t;
+                d = (float) sqrt(v[X]*v[X] + v[Y]*v[Y] + v[Z]*v[Z]);
+                radius = room_plop_radius[i];
+                if(d < radius * ROOM_FADE_FULL)
+                {
+                    if(d <= radius * ROOM_FADE_CORE)
+                    {
+                        alpha = ROOM_FADE_MIN_ALPHA;
+                    }
+                    else
+                    {
+                        alpha = (unsigned char) (ROOM_FADE_MIN_ALPHA + ((255-ROOM_FADE_MIN_ALPHA) * (d - radius*ROOM_FADE_CORE) / (radius*(ROOM_FADE_FULL-ROOM_FADE_CORE))));
+                    }
+                }
+            }
+        }
+        room_plop_alpha[i] = alpha;
+    }
+}
+
+//-----------------------------------------------------------------------------------------------
+unsigned char room_fade_alpha(unsigned short vertex)
+{
+    // <ZZ> Returns the alpha for a vertex of the room: 255 unless it belongs to a plopped model that
+    //      is in the way of the camera...  Plops are stored in vertex order, so we can search by bisection...
+    unsigned short low, high, mid;
+    low = 0;
+    high = room_num_plop;
+    while(low < high)
+    {
+        mid = (low + high) >> 1;
+        if(vertex < room_plop_first_vertex[mid])
+        {
+            high = mid;
+        }
+        else
+        {
+            if(vertex >= room_plop_first_vertex[mid] + room_plop_num_vertex[mid])
+            {
+                low = mid + 1;
+            }
+            else
+            {
+                return room_plop_alpha[mid];
+            }
+        }
+    }
+    return 255;
+}
+
+//-----------------------------------------------------------------------------------------------
+unsigned char room_fade_strip_alpha(unsigned char* strip, unsigned short num_vertex, unsigned char* vertex_data)
+{
+    // <ZZ> Returns the alpha of a triangle strip (all of its vertices belong to the same model)...
+    if(num_vertex > 0)
+    {
+        return room_fade_alpha(*((unsigned short*) strip));
+    }
+    return 255;
+}
+
+//-----------------------------------------------------------------------------------------------
 #ifdef DEVTOOL
     unsigned int room_editor_texture[MAX_ROOM_TEXTURE];
 #endif
@@ -7086,6 +7217,10 @@ void room_draw(unsigned char* data)
     texture_data = data + (*((unsigned int*) (data+SRF_TEXTURE_OFFSET)));
 
 
+    room_fade_setup();
+    cartoon_line_size = (camera_distance+60.0f)*ROOM_LINE_SIZE;
+
+
     // Setup some basic display stuff...
     display_blend_off();
     display_zbuffer_on();
@@ -7122,6 +7257,12 @@ void room_draw(unsigned char* data)
                 repeat(i, num_strip)
                 {
                     num_vertex = *((unsigned short*) triangle_data);  triangle_data+=2;
+                    if(room_texture_fades(flags) && room_fade_strip_alpha(triangle_data, num_vertex, vertex_data) < 255)
+                    {
+                        // This part of a tree is in front of the player...  Drawn in the second pass...
+                        triangle_data+=(num_vertex<<2);
+                        continue;
+                    }
                     display_start_strip();
                         repeat(j, num_vertex)
                         {
@@ -7248,6 +7389,12 @@ void room_draw(unsigned char* data)
                 repeat(i, num_strip)
                 {
                     num_vertex = *((unsigned short*) triangle_data);  triangle_data+=2;
+                    if(room_texture_fades(flags) && room_fade_strip_alpha(triangle_data, num_vertex, vertex_data) < 255)
+                    {
+                        // The outline of a model in front of the player is drawn with the model, in the second pass...
+                        triangle_data+=(num_vertex<<2);
+                        continue;
+                    }
                     display_start_strip();
                         repeat(j, num_vertex)
                         {
@@ -7268,6 +7415,162 @@ void room_draw(unsigned char* data)
         }
         display_cull_on();
     }
+    display_shade_off();
+}
+
+//-----------------------------------------------------------------------------------------------
+void room_draw_faded(unsigned char* data)
+{
+    // <ZZ> Draws the plopped models (trees...) that are in front of the player, with transparency.  Must be called
+    //      after the characters are drawn, so the player shows through...  Models are drawn in three steps:
+    //        1. Depth only, so only the front surface of a model is blended (no see-through overlap artifacts)
+    //        2. Outline, which is hidden by the front surface except along the silhouette
+    //        3. The surface, blended
+    unsigned char* vertex_data;
+    unsigned char* tex_vertex_data;
+    unsigned char* triangle_data;
+    unsigned char* texture_data;
+    unsigned char* strip;
+    unsigned int hardware_texture;
+    unsigned char flags, alpha, light, step, any;
+    unsigned short num_vertex, num_tex_vertex, num_strip;
+    unsigned short i, j, vertex, tex_vertex, texture;
+    unsigned char* current_vertex_data;
+    unsigned char* current_tex_vertex_data;
+    float vertex_xyz[3];
+    float cartoon_line_size;
+
+    // Is anything faded this frame?
+    any = FALSE;
+    repeat(i, room_num_plop)
+    {
+        if(room_plop_alpha[i] < 255)
+        {
+            any = TRUE;
+        }
+    }
+    if(!any)
+    {
+        return;
+    }
+
+    vertex_data = data + (*((unsigned int*) (data+SRF_VERTEX_OFFSET)));
+    num_vertex = *((unsigned short*) vertex_data);  vertex_data+=2;
+    tex_vertex_data = data + (*((unsigned int*) (data+SRF_TEX_VERTEX_OFFSET)));
+    num_tex_vertex = *((unsigned short*) tex_vertex_data);  tex_vertex_data+=2;
+    texture_data = data + (*((unsigned int*) (data+SRF_TEXTURE_OFFSET)));
+    cartoon_line_size = (camera_distance+60.0f)*ROOM_LINE_SIZE;
+
+    display_zbuffer_on();
+    display_paperdoll_off();
+    repeat(step, 3)
+    {
+        if(step == 0)
+        {
+            // Depth only...
+            glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
+            display_blend_off();
+            display_texture_off();
+            display_shade_off();
+            display_cull_on();
+            display_zbuffer_write_on();
+        }
+        if(step == 1)
+        {
+            // Outline...
+            glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+            if(!(line_mode & 2))
+            {
+                continue;
+            }
+            display_blend_trans();
+            display_zbuffer_write_off();
+            display_cull_frontface();
+        }
+        if(step == 2)
+        {
+            // Surface...
+            display_texture_on();
+            display_shade_on();
+            display_cull_on();
+            display_blend_trans();
+            display_zbuffer_write_off();
+        }
+
+        triangle_data = data + (*((unsigned int*) (data+SRF_TRIANGLE_OFFSET)));
+        repeat(texture, (MAX_ROOM_TEXTURE-2))
+        {
+            num_strip = *((unsigned short*) triangle_data);  triangle_data+=2;
+            flags = (texture_data + (texture<<3))[4];
+            if(num_strip > 0 && step == 2 && room_texture_fades(flags))
+            {
+                hardware_texture = *((unsigned int*) (texture_data + (texture<<3)));
+                display_pick_texture(hardware_texture);
+            }
+            repeat(i, num_strip)
+            {
+                num_vertex = *((unsigned short*) triangle_data);  triangle_data+=2;
+                strip = triangle_data;
+                triangle_data+=(num_vertex<<2);
+                if(!room_texture_fades(flags) || num_vertex == 0)
+                {
+                    continue;
+                }
+                alpha = room_fade_strip_alpha(strip, num_vertex, vertex_data);
+                if(alpha == 255)
+                {
+                    continue;
+                }
+                if(step == 1 && (flags & ROOM_TEXTURE_FLAG_NOLINE))
+                {
+                    continue;
+                }
+                display_start_strip();
+                    repeat(j, num_vertex)
+                    {
+                        vertex = (*((unsigned short*) strip));  strip+=2;
+                        tex_vertex = (*((unsigned short*) strip));  strip+=2;
+                        current_vertex_data = (vertex_data+(vertex*26));
+                        current_tex_vertex_data = (tex_vertex_data+(tex_vertex*22));
+                        if(step == 0)
+                        {
+                            display_vertex(((float*) current_vertex_data));
+                        }
+                        if(step == 1)
+                        {
+                            vertex_xyz[X] = (*((float*) current_vertex_data)) + (*((float*) (current_vertex_data+12)))*cartoon_line_size;
+                            vertex_xyz[Y] = (*((float*) (current_vertex_data+4))) + (*((float*) (current_vertex_data+16)))*cartoon_line_size;
+                            vertex_xyz[Z] = (*((float*) (current_vertex_data+8))) + (*((float*) (current_vertex_data+20)))*cartoon_line_size;
+                            color_temp[0] = 0;
+                            color_temp[1] = 0;
+                            color_temp[2] = 0;
+                            color_temp[3] = alpha;
+                            display_color_alpha(color_temp);
+                            display_vertex(vertex_xyz);
+                        }
+                        if(step == 2)
+                        {
+                            light = (flags & ROOM_TEXTURE_FLAG_SMOOTH) ? (current_vertex_data[25]) : ((current_vertex_data[25] * current_tex_vertex_data[21]) >> 8);
+                            color_temp[0] = light;
+                            color_temp[1] = light;
+                            color_temp[2] = light;
+                            color_temp[3] = alpha;
+                            display_color_alpha(color_temp);
+                            display_texpos(((float*) current_tex_vertex_data));
+                            display_vertex(((float*) current_vertex_data));
+                        }
+                    }
+                display_end();
+            }
+        }
+    }
+
+    // Back to normal...
+    glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+    display_blend_off();
+    display_zbuffer_write_on();
+    display_cull_on();
+    display_texture_on();
     display_shade_off();
 }
 

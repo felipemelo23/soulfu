@@ -234,6 +234,7 @@ if(map_room_data[map_current_room][13] & MAP_ROOM_FLAG_OUTSIDE) {
         particle_draw_above_water();
       }
       character_draw_all(FALSE, TRUE);
+      room_draw_faded(roombuffer);  // Trees in front of the player fade out...
 
 
 
