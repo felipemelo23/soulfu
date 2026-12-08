@@ -977,7 +977,12 @@ unsigned short screen_sizes_xy[MAX_SCREEN_SIZES][2] =
   {1280, 1024},
   {1366, 768},
   {1600, 1200},
-  {1920, 1080}
+  {1920, 1080},
+  {2560, 1440},
+  {2560, 1600},
+  {3440, 1440},
+  {3840, 2160},
+  {0, 0}                                // Native: the desktop's own resolution
 };
 int screen_x=400;                       // The x screen size
 int screen_y=300;                       // The y screen size

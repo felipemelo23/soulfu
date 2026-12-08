@@ -2141,6 +2141,24 @@ signed char display_setup(unsigned short size_x, unsigned short size_y, unsigned
     }
 
 
+    // Size 0x0 means "native"...  Use the desktop's resolution...
+    if(size_x <= 0 || size_y <= 0)
+    {
+        SDL_DisplayMode desktop;
+        if(SDL_GetDesktopDisplayMode(0, &desktop) == 0 && desktop.w > 0 && desktop.h > 0)
+        {
+            size_x = desktop.w;
+            size_y = desktop.h;
+        }
+        else
+        {
+            size_x = 1920;
+            size_y = 1080;
+        }
+        log_message("INFO:   Native resolution %dx%d", size_x, size_y);
+    }
+
+
     // Figure out all of the display settings...
     if(color_depth == 0)
     {
