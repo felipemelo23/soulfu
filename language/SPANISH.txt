@@ -255,7 +255,7 @@ Mover
 255 Reservado
 256 Reservado
 257 Reservado
-258 Reservado
+Cursor :
 259 Reservado
 "Todos los animales son iguales, pero algunos son más iguales que otros."
 "Los trucos y la traición son la práctica de los tontos, que no tienen el sentido común de ser honestos." -Benjamin_Franklin

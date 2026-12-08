@@ -255,7 +255,7 @@ Bewegen
 255 Reserviert
 256 Reserviert
 257 Reserviert
-258 Reserviert
+Cursor :
 Intro überspringen
 "Alle Tiere sind gleich, aber manche Tiere sind gleicher als andere." -George_Orwell
 "Tricks und Verrat sind die Praxis von Narren, die nicht den Verstand haben, ehrlich zu sein." -Benjamin_Franklin

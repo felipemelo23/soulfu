@@ -34,4 +34,9 @@ all: $(TARGET) data
 $(TARGET): $(DEP)
 	$(CC) $(FLAGS) -o $@ -Isource $(SRC) $(LDLIBS)
 
+test:
+	$(CC) -Isource -Wall -o tests/test_gamepad_logic tests/test_gamepad_logic.c
+	./tests/test_gamepad_logic
+.PHONY: test
+
 include common.mk

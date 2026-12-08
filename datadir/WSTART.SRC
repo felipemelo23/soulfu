@@ -99,6 +99,10 @@ Spawn()
   SystemSet(SYS_WINDOWSCALE, 0, 0, ((FileReadByte(file, 64)<<8)&768)<<2)
   SystemSet(SYS_SFXVOLUME, 0, 0, FileReadByte(file, 65))
   SystemSet(SYS_MUSICVOLUME, 0, 0, FileReadByte(file, 66))
+  value = FileReadByte(file, 103)
+  if(value == 0)
+    value = 128
+  SystemSet(SYS_CURSORSPEED, 0, 0, value)
 
 
   // Run some critical setup scripts...

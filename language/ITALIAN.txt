@@ -255,7 +255,7 @@ Muoversi
 255 Riservato
 256 Riservato
 257 Riservato
-258 Riservato
+Cursore:
 259 Riservato
 "Tutti gli animali sono uguali, ma alcuni sono più uguali di altri." -George_Orwell
 "I trucchi e i tradimenti sono la pratica degli sciocchi, che non hanno il senso di essere onesti." -Benjamin_Franklin

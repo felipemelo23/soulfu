@@ -69,3 +69,18 @@ Files to touch: `language/<NAME>.txt` (Latin-1, same 329 lines/numbering as `ENG
   (`realesrgan-x4plus-anime`, 4x, capped at 512 because the loader rejects larger textures). Originals are in git history.
   Sprites keep their color key (pixel 0,0, in palette index 255) and the mask was rebuilt at high resolution.
 - Not upscaled on purpose: window UI (`=WIN*`), flags, `=NET*`, and map tiles `=MP*` (tiling textures would show seams).
+
+## Gamepad
+
+- `source/input.c` / `source/gamepad.c` open pads with `SDL_GameController` and write them into the same `joystick_*` arrays as old joysticks,
+  using fixed virtual button indices (`GP_BTN_*` in `source/gamepad_logic.h`, 16 of them). `joystick_is_gamepad[slot]` tells them apart; the mapping is
+  fixed (ZL = left weapon, ZR = right weapon, B = jump, A = action, X/Y unused, D-pad down = inventory, D-pad left/right/up = status panels, Back = map in the top right corner, Start = Escape, left stick = move, right stick = camera, LB/RB = zoom) and
+  `CONFIG.DAT` is untouched. The player's device must still be set to a joystick in the controls window (one time).
+- Pure logic (dead zone, focus neighbour, key repeat) lives in `source/gamepad_logic.h` and is tested with `make test`.
+- Menus: widgets call `gp_ui_register(kind, x0, y0, x1, y1, object, item, sub)` while their window is drawn (see `WINDOWIMAGE`, `WINDOWSLIDER`,
+  `WINDOWMINILIST`, `WINDOWINPUT` in `runsrc.c`). `gp_ui_update()` (after `input_read()`) moves the focus, puts `mouse_x/y` on the widget and turns A into a
+  left click, B into Escape. During a game only the windows listed in `gp_ui_game_windows` capture the pad (HUD windows must not). In a menu the right stick moves a free cursor; outside menus L3/R3 toggles it.
+- To make a new kind of widget navigable, register it in its opcode; no script changes are needed.
+- Test shell note: there is no `timeout`; run `./soulfu &`, `sleep`, `kill`.
+- Inventory/equipment: while a WSTATUS panel is open (`SYS_PADINVENTORY`), its slots (`RowIcon`, sentinel alt text `2` = `GP_KIND_ITEM`) are focus targets.
+  A picks up (mouse button held) and A again drops, B cancels or closes the panel, X is a right click (use/equip). Alt text `1` = plain button.

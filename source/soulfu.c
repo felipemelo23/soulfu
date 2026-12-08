@@ -27,6 +27,7 @@
 unsigned short onscreen_draw_count;
 
 #include "soulfu.h"
+#include "gamepad_logic.h"
 
 #include "arena.c"
 #include "logfile.c"
@@ -43,6 +44,7 @@ unsigned short onscreen_draw_count;
 #include "display.c"
 #include "sound.c"
 #include "input.c"
+#include "gamepad.c"
 #include "tool.c"
 #include "dcodesrc.c"
 #include "page.c"
@@ -405,6 +407,10 @@ if(map_room_data[map_current_room][13] & MAP_ROOM_FLAG_OUTSIDE) {
 
 
 
+    // Draw the gamepad focus frame...
+    gp_ui_draw_focus();
+
+
     // Draw the cursor...
     display_pick_texture(texture_ascii);
     if(mouse_idle_timer > 1800 && mouse_alpha > 0)
@@ -428,7 +434,7 @@ if(map_room_data[map_current_room][13] & MAP_ROOM_FLAG_OUTSIDE) {
       {
         display_string(cursor_target, x-7.5f, y-7.5f, 15);
       }
-      else
+      else if(!gp_ui_hide_cursor)
       {
         if(mouse_down[BUTTON0])
         {
@@ -570,6 +576,7 @@ if(map_room_data[map_current_room][13] & MAP_ROOM_FLAG_OUTSIDE) {
     // Reset our input...  Do once per display
     input_reset_window_key_pressed();
     input_read();
+    gp_ui_update();
     fill_music();
     fill_sound_buffer();
     // !!!BAD!!!

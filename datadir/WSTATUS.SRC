@@ -43,7 +43,7 @@
 #define button1   self.stat05h
 #define shop_x    self.stat06w
 #define shop_y    self.stat07w
-// stat08w unused
+#define pad_panel self.stat08w  // TRUE while a gamepad D-pad panel (gem0-gem2) is being shown...
 // stat09w unused
 // stat10w unused
 #define icon_from self.stat11w
@@ -686,9 +686,16 @@ int RowIcon(int icon_index, float x, float y)
   int last_object, last_item, last_script, target, worked
   int item_ammo, overlay_file, item_flags, min_str, min_dex, min_int, min_mana
   int item_script, index, joy_index, draw_trash, i, draw_coins, color
+  int floating, pad_inv
   float msx, msy, offx, offy, scale
 
 
+  // The dragged icon that follows the cursor is drawn with 256 added to the index (and isn't a gamepad target)...
+  floating = FALSE
+  if(icon_index > 255)
+    floating = TRUE
+    icon_index = icon_index & 255
+  pad_inv = SystemGet(SYS_PADINVENTORY, 0, 0)
   self = FindSelf()
   binding = FindBinding()
   price = -1
@@ -696,7 +703,7 @@ int RowIcon(int icon_index, float x, float y)
 
   // Figure funky stuff for joystick/keyboard access mode...
   joy_index = 0
-  if(joy_mode)
+  if(joy_mode && !pad_inv)
     if(joy_x >= 0 && joy_x <= 5)
       if(joy_y >= 5 && joy_y <= 8)
         joy_index = 224 + joy_x + ((joy_y-5)*6)
@@ -780,7 +787,7 @@ int RowIcon(int icon_index, float x, float y)
 
 
 
-  if(icon_drag == icon_index || icon_index == joy_index)
+  if(icon_drag == icon_index || icon_index == joy_index || (pad_inv && mouseover && !floating))
     if(SystemGet(SYS_ITEMREGISTRYNAME, item_type, 0))
       if(shop_on && gem3)
         price = SystemGet(SYS_ITEMREGISTRYPRICE, item_type, 0)
@@ -800,6 +807,9 @@ int RowIcon(int icon_index, float x, float y)
 
 
   if(icon_drag == icon_index)
+    // Gamepad target (stable item numbering, and the slot being dragged can still be focused)...
+    if(!floating)
+      WindowImage(x-0.5, y-0.5, 4.0, 4.0, NULL, 2, 0)
     // Write the item name into the mouse text, but not if
     // we're pointin' at a character...
     worked = TRUE
@@ -818,8 +828,8 @@ int RowIcon(int icon_index, float x, float y)
   else
     if(mouseover || (icon_index == joy_index))
       WindowMegaImage(x-0.5,y-0.5,  x+3.5,y-0.5,  x+3.5,y+3.5,  x-0.5,y+3.5,  0.0,0.0,  1.0,1.0,  color, ALPHA_NONE, image_file)
-      click = WindowImage(x-0.5, y-0.5, 4.0, 4.0, NULL, NULL, 0)
-      if(icon_index == joy_index)
+      click = WindowImage(x-0.5, y-0.5, 4.0, 4.0, NULL, 2, 0)
+      if(icon_index == joy_index || (pad_inv && mouseover))
         if(name_valid)
           // Draw a Mouse Text looking thing under the icon...
           MockText(x+1.5, y+4.0, NAME_STRING)
@@ -833,6 +843,7 @@ int RowIcon(int icon_index, float x, float y)
       offx = 0.5
       offy = 2.5
     else
+      WindowImage(x, y, 3.0, 3.0, NULL, 2, 0)  // Gamepad target...
       WindowMegaImage(x,y,  x+3.0,y,  x+3.0,y+3.0,  x,y+3.0,  0.0,0.0,  1.0,1.0,  color, ALPHA_NONE, image_file)
       offx = 0.5
       offy = 2.0
@@ -893,7 +904,7 @@ int RowIcon(int icon_index, float x, float y)
         icon_from = 65535
         ButtonSound()
   else
-    if(joy_hit < 4 && joy_index == icon_index && icon_drag != icon_index)
+    if(joy_hit < 4 && (joy_index == icon_index || (pad_inv && mouseover && !floating)) && icon_drag != icon_index)
       // Item is selected with joystick funky thing and one of the 4 buttons was hit...
       if(item_type != ITEM_NONE)
         if(garbage_mode)
@@ -1069,6 +1080,7 @@ Spawn()
   gem1 = FALSE
   gem2 = FALSE
   gem3 = FALSE
+  pad_panel = FALSE
   timer = 0
   icon_pick = 224
   icon_drag = 0
@@ -1216,7 +1228,7 @@ int SpecialDragDropStuff()
       y = SystemGet(SYS_CURSORPOS, 0, 1)*0.01
       c = SystemGet(SYS_CURSORBUTTONDOWN, 0, 0)
       if(c)
-        if(RowIcon(icon_drag, x-1.0, y-1.0) == ITEM_NONE)
+        if(RowIcon(icon_drag+256, x-1.0, y-1.0) == ITEM_NONE)
           icon_drag = 0
           icon_drop = FALSE
       else
@@ -1279,7 +1291,7 @@ Refresh()
   int    blue_green, alpha
   int    last_object, last_item, last_script, worked, item_type, target, index
   int    lowy, highy, mode, curroom, script_file, temp
-  int    statmax
+  int    statmax, panel_hit
   float  disx, disy
   float  x, y, ypos, size
 
@@ -1425,6 +1437,50 @@ Refresh()
 
 
 
+    // Gamepad D-pad panel shortcuts...  Left/Right/Up open gem0/gem1/gem2 (D-pad Down is the inventory button, handled by the code below)...
+    if(!shop_on)
+      panel_hit = 0
+      if(SystemGet(SYS_LOCALPLAYERINPUT, player, PLAYER_DEVICE_BUTTON_PANEL_LEFT))
+        panel_hit = 1
+      if(SystemGet(SYS_LOCALPLAYERINPUT, player, PLAYER_DEVICE_BUTTON_PANEL_RIGHT))
+        panel_hit = 2
+      if(SystemGet(SYS_LOCALPLAYERINPUT, player, PLAYER_DEVICE_BUTTON_PANEL_UP))
+        panel_hit = 3
+      if(panel_hit > 0)
+        ButtonSound()
+        garbage_timer = 255
+        if((panel_hit == 1 && gem0) || (panel_hit == 2 && gem1) || (panel_hit == 3 && gem2))
+          // Close panels...
+          gem0 = FALSE
+          gem1 = FALSE
+          gem2 = FALSE
+          gem3 = FALSE
+          pad_panel = FALSE
+        else
+          gem0 = FALSE
+          gem1 = FALSE
+          gem2 = FALSE
+          gem3 = FALSE
+          if(panel_hit == 1)
+            gem0 = TRUE
+          if(panel_hit == 2)
+            gem1 = TRUE
+          if(panel_hit == 3)
+            gem2 = TRUE
+          pad_panel = TRUE
+          if(!joy_mode)
+            joy_mode = TRUE
+            joy_timer = 0
+            SystemSet(SYS_LOCALPLAYERINPUT, player, 0, FALSE)
+            TargetUnpressAll(binding)
+          if(gem0 && binding.statpts > 0)
+            // Level up access...
+            joy_x = 0
+            joy_y = 0
+        JustifyVertical(self, TRUE)
+
+
+
     // Inventory access with keyboard/joystick...  Can you say funky?
     if(SystemGet(SYS_LOCALPLAYERINPUT, player, PLAYER_DEVICE_BUTTON_ITEMS) && spawn_delay == 0)
       if(shop_on && gem3)
@@ -1518,7 +1574,9 @@ Refresh()
             garbage_timer = 255
             JustifyVertical(self, TRUE)
     else
-      if(joy_mode && !gem3 && !shop_on && (binding.statpts == 0 || !gem0))
+      if(!gem0 && !gem1 && !gem2)
+        pad_panel = FALSE
+      if(joy_mode && !gem3 && !shop_on && !pad_panel && (binding.statpts == 0 || !gem0))
         gem0 = FALSE
         gem1 = FALSE
         gem2 = FALSE
@@ -1588,6 +1646,16 @@ Refresh()
         else
           if(joy_timer > 0)
             joy_timer = joy_timer + SystemGet(SYS_MAINFRAMESKIP, 0, 0)
+
+
+    // Tell the gamepad code when an inventory/equipment panel is open (its slots become focus targets)...
+    if(joy_mode && (gem0 || gem1 || gem2 || gem3))
+      if(icon_drag)
+        SystemSet(SYS_PADINVENTORY, player, 0, 3)
+      else
+        SystemSet(SYS_PADINVENTORY, player, 0, 1)
+    else
+      SystemSet(SYS_PADINVENTORY, player, 0, FALSE)
 
 
     // Title bar
