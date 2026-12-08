@@ -78,9 +78,10 @@ unsigned short global_room_active_group = 0;
 #define ROOM_TEXTURE_FLAG_NOSHADOW   32
 #define ROOM_TEXTURE_FLAG_PAPERDOLL  64
 #define ROOM_TEXTURE_FLAG_SMOOTH     128
-// Foliage: textures with both SMOOTH and NOSHADOW (and no ALPHATRANS/NODRAW) fade out when they are between
-// the camera and the player (trees in the forest).  No other room uses that combination of flags.
-#define ROOM_TEXTURE_FLAG_FADE_MASK  (ROOM_TEXTURE_FLAG_SMOOTH | ROOM_TEXTURE_FLAG_NOSHADOW)
+// Foliage: textures with both SMOOTH and FLOORTEX (and no ALPHATRANS/NODRAW) fade out when they are between
+// the camera and the player (trees in the forest).  FLOORTEX is only used by the room editor, and no other
+// room uses it together with SMOOTH.
+#define ROOM_TEXTURE_FLAG_FADE_MASK  (ROOM_TEXTURE_FLAG_SMOOTH | ROOM_TEXTURE_FLAG_FLOORTEX)
 #define ROOM_FADE_CORE       0.6f   // A model whose center is closer than this (times its radius) to the camera->player line is at minimum alpha
 #define ROOM_FADE_FULL       1.15f  // ...and farther than this (times its radius) it is fully opaque
 #define ROOM_FADE_MIN_ALPHA  115
