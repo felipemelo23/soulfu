@@ -82,4 +82,14 @@ static inline int gp_repeat_fire(int held, int* timer)
     return 0;
 }
 
+// Time based repeat (frame rate can be anything): fires on the first held frame, again after 'first' ms,
+// then every 'rate' ms.  *next is the time of the next shot (0 = not started)...
+static inline int gp_repeat_fire_ms(int held, unsigned int now, unsigned int* next, unsigned int first, unsigned int rate)
+{
+    if(!held) { *next = 0; return 0; }
+    if(*next == 0) { *next = now + first; return 1; }
+    if(now >= *next) { *next = now + rate; return 1; }
+    return 0;
+}
+
 #endif

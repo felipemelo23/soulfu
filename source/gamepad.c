@@ -195,6 +195,7 @@ int gamepad_handle_event(SDL_Event* event)
 #define GP_KIND_SLIDER 2
 #define GP_KIND_INPUT  3
 #define GP_KIND_SLIDER_V 4
+#define GP_KIND_ITEM   5      // Inventory/equipment slot: A picks up, A again drops...
 #define GP_UI_MAX 256
 
 typedef struct
@@ -219,10 +220,24 @@ unsigned short gp_ui_focus_item = NO_ITEM;
 int gp_ui_focus_sub = 0;
 int gp_ui_slider_step = 0;                   // -1 or +1 when the focused slider should move (read by WINDOWSLIDER)...
 float gp_ui_last_x = 0.0f, gp_ui_last_y = 0.0f;  // Where the focus was last...
+unsigned int gp_ui_dir_next = 0;
+unsigned char gp_ui_holding = FALSE;        // The gamepad is holding the left mouse button (the stuck-button check must leave it alone)...
+unsigned char gp_ui_hide_cursor = FALSE;    // Focus mode: the focus frame is the cursor, don't draw the arrow over the widget...
 int gp_ui_dir_timer = 0;
 int gp_ui_dir_last = -1;
 
 //-------------------------------------------------------------------------------------------
+unsigned char gp_ui_inventory_mask = 0;      // Bit per player: inventory/equipment panel open (WSTATUS asks via SYS_PADINVENTORY)...
+unsigned char gp_ui_close_request = FALSE;   // B in an inventory panel: input_update turns it into an Items toggle...
+unsigned char gp_ui_item_carried = FALSE;    // WSTATUS says an item is being dragged...
+int gp_ui_drag_frames = 0;
+unsigned char gp_ui_dragging = FALSE;        // An item is being carried (mouse button held on purpose)...
+unsigned char* gp_ui_drag_object = NULL;
+unsigned short gp_ui_drag_item = NO_ITEM;
+int gp_ui_drag_sub = 0;
+static unsigned char* gp_ui_wmain_start = NULL;
+static unsigned char* gp_ui_wstatus_start = NULL;
+
 static const char* gp_ui_game_windows[] = { "WFADER", "WSAVE", "WSETTING", "WCONTROL", "WLEAVE", "WSCREEN" };
 #define GP_UI_GAME_WINDOWS 6
 
@@ -240,6 +255,16 @@ static int gp_ui_window_allowed(unsigned char* object)
     window = (object - main_window_data[0]) / WINDOW_SIZE;
     start = main_window_script_start[window];
     if(start == NULL) return FALSE;
+    if(gp_ui_inventory_mask)
+    {
+        // Inventory/equipment panels (WSTATUS) can be navigated while they're open...
+        if(gp_ui_wstatus_start == NULL)
+        {
+            index = sdf_find_filetype("WSTATUS", SDF_FILE_IS_RUN);
+            if(index != NULL) gp_ui_wstatus_start = (unsigned char*) sdf_read_ptr(index);
+        }
+        if(start == gp_ui_wstatus_start) return TRUE;
+    }
     repeat(i, GP_UI_GAME_WINDOWS)
     {
         index = sdf_find_filetype((char*) gp_ui_game_windows[i], SDF_FILE_IS_RUN);
@@ -252,7 +277,6 @@ static int gp_ui_window_allowed(unsigned char* object)
 }
 
 //-------------------------------------------------------------------------------------------
-static unsigned char* gp_ui_wmain_start = NULL;
 unsigned char gp_ui_cursor_only_seen = FALSE;   // A WMAIN (main menu) widget was drawn this frame...
 
 //-------------------------------------------------------------------------------------------
@@ -354,6 +378,7 @@ void gp_ui_draw_focus(void)
     if(!gp_ui_active || gp_ui_free) return;
     i = gp_ui_find_focus();
     if(i < 0) return;
+    if(gp_ui_widgets[i].kind == GP_KIND_ITEM) return;  // Inventory slots draw their own highlight...
     x0 = gp_ui_widgets[i].rect.x0 - 1.0f;
     y0 = gp_ui_widgets[i].rect.y0 - 1.0f;
     x1 = gp_ui_widgets[i].rect.x1 + 1.0f;
@@ -382,7 +407,7 @@ void gp_ui_update(void)
     // Called once per frame after input_read()...  Uses (and then clears) the widget list of the frame just drawn...
     int slot, i, dir, held_dir, activity, a_pressed, a_released, b_pressed, typing, l3_down, x_pressed, x_released;
     float stick_x, stick_y, cursor_x, cursor_y, dt, left_x, left_y;
-    int cursor_only;
+    int cursor_only, dpad;
     static unsigned int last_ticks = 0, last_activity = 0;
     static unsigned char* prev_object = NULL;
     static unsigned short prev_item = NO_ITEM;
@@ -420,10 +445,12 @@ void gp_ui_update(void)
         if(stick_x > 0.5f || stick_x < -0.5f || stick_y > 0.5f || stick_y < -0.5f) activity = TRUE;
         left_x = stick_x;
         left_y = stick_y;
-        if(joystick_button_down[slot][GP_BTN_DUP] || stick_y < -0.5f)    held_dir = GP_UP;
-        if(joystick_button_down[slot][GP_BTN_DDOWN] || stick_y > 0.5f)   held_dir = GP_DOWN;
-        if(joystick_button_down[slot][GP_BTN_DLEFT] || stick_x < -0.5f)  held_dir = GP_LEFT;
-        if(joystick_button_down[slot][GP_BTN_DRIGHT] || stick_x > 0.5f)  held_dir = GP_RIGHT;
+        // In inventory/equipment panels the D-pad keeps switching panels, only the left stick moves the focus...
+        dpad = !gp_ui_inventory_mask;
+        if((dpad && joystick_button_down[slot][GP_BTN_DUP]) || stick_y < -0.5f)    held_dir = GP_UP;
+        if((dpad && joystick_button_down[slot][GP_BTN_DDOWN]) || stick_y > 0.5f)   held_dir = GP_DOWN;
+        if((dpad && joystick_button_down[slot][GP_BTN_DLEFT]) || stick_x < -0.5f)  held_dir = GP_LEFT;
+        if((dpad && joystick_button_down[slot][GP_BTN_DRIGHT]) || stick_x > 0.5f)  held_dir = GP_RIGHT;
         if(joystick_button_pressed[slot][GP_BTN_START]) window_key_pressed[SDL_SCANCODE_ESCAPE] = TRUE;  // Start works like the Escape key (set here: input_read() resets the key flags)...
         if(joystick_button_pressed[slot][GP_BTN_A])   a_pressed = TRUE;
         if(joystick_button_unpressed[slot][GP_BTN_A]) a_released = TRUE;
@@ -545,10 +572,10 @@ void gp_ui_update(void)
             // Direction pressed (or held and repeating)...
             if(held_dir != gp_ui_dir_last)
             {
-                gp_ui_dir_timer = 0;
+                gp_ui_dir_next = 0;
                 gp_ui_dir_last = held_dir;
             }
-            if(gp_repeat_fire(held_dir >= 0, &gp_ui_dir_timer))
+            if(gp_repeat_fire_ms(held_dir >= 0, ticks, &gp_ui_dir_next, 380, 170))
             {
                 dir = held_dir;
             }
@@ -590,15 +617,62 @@ void gp_ui_update(void)
         mouse_y = (gp_ui_widgets[i].rect.y0 + gp_ui_widgets[i].rect.y1) * 0.5f;
         gp_ui_last_x = mouse_x;
         gp_ui_last_y = mouse_y;
+
+
+        // B while carrying an item: put it back where it came from...
+        if(gp_ui_dragging && b_pressed)
+        {
+            repeat(slot, gp_ui_count)
+            {
+                if(gp_ui_widgets[slot].object == gp_ui_drag_object && gp_ui_widgets[slot].item == gp_ui_drag_item && gp_ui_widgets[slot].sub == gp_ui_drag_sub)
+                {
+                    mouse_x = (gp_ui_widgets[slot].rect.x0 + gp_ui_widgets[slot].rect.x1) * 0.5f;
+                    mouse_y = (gp_ui_widgets[slot].rect.y0 + gp_ui_widgets[slot].rect.y1) * 0.5f;
+                    gp_ui_focus_object = gp_ui_drag_object;
+                    gp_ui_focus_item = gp_ui_drag_item;
+                    gp_ui_focus_sub = gp_ui_drag_sub;
+                    gp_ui_last_x = mouse_x;
+                    gp_ui_last_y = mouse_y;
+                }
+            }
+            mouse_unpressed[BUTTON0] = TRUE;
+            mouse_down[BUTTON0] = FALSE;
+            gp_ui_dragging = FALSE;
+            b_pressed = FALSE;
+        }
         if(a_pressed && gp_ui_widgets[i].kind != GP_KIND_SLIDER && gp_ui_widgets[i].kind != GP_KIND_SLIDER_V)
         {
-            mouse_pressed[BUTTON0] = TRUE;
-            mouse_down[BUTTON0] = TRUE;
+            if(gp_ui_dragging)
+            {
+                // Drop the item here...
+                mouse_unpressed[BUTTON0] = TRUE;
+                mouse_down[BUTTON0] = FALSE;
+                gp_ui_dragging = FALSE;
+            }
+            else
+            {
+                mouse_pressed[BUTTON0] = TRUE;
+                mouse_down[BUTTON0] = TRUE;
+                if(gp_ui_widgets[i].kind == GP_KIND_ITEM)
+                {
+                    // Keep the button held until A is pressed again (or B cancels)...
+                    gp_ui_dragging = TRUE;
+                    gp_ui_drag_frames = 0;
+                    gp_ui_drag_object = gp_ui_widgets[i].object;
+                    gp_ui_drag_item = gp_ui_widgets[i].item;
+                    gp_ui_drag_sub = gp_ui_widgets[i].sub;
+                }
+            }
         }
-        if(a_released && mouse_down[BUTTON0])
+        if(a_released && !gp_ui_dragging && mouse_down[BUTTON0])
         {
             mouse_unpressed[BUTTON0] = TRUE;
             mouse_down[BUTTON0] = FALSE;
+        }
+        if(x_pressed)
+        {
+            // Right click: use or equip the item...
+            mouse_pressed[1] = TRUE;
         }
         if(b_pressed)
         {
@@ -607,10 +681,31 @@ void gp_ui_update(void)
                 // Done typing...  Same as the Enter key...
                 input_write_key_buffer(SDLK_RETURN);
             }
+            else if(gp_ui_inventory_mask)
+            {
+                // Close the inventory/equipment panels...
+                gp_ui_close_request = TRUE;
+            }
             else
             {
                 window_key_pressed[SDL_SCANCODE_ESCAPE] = TRUE;
             }
+        }
+    }
+
+
+    // Nothing was picked up (empty slot), or the panel went away: let go of the mouse button...
+    if(gp_ui_dragging)
+    {
+        gp_ui_drag_frames++;
+#ifdef DEVTOOL
+        log_message("INFO:   gamepad drag frame %d: mouse_down=%d carried=%d mouse_x=%d mouse_y=%d", gp_ui_drag_frames, mouse_down[BUTTON0], gp_ui_item_carried, (int) mouse_x, (int) mouse_y);
+#endif
+        if(!gp_ui_active || !gp_ui_inventory_mask || (gp_ui_drag_frames > 8 && !gp_ui_item_carried))
+        {
+            mouse_unpressed[BUTTON0] = TRUE;
+            mouse_down[BUTTON0] = FALSE;
+            gp_ui_dragging = FALSE;
         }
     }
 
@@ -636,5 +731,23 @@ void gp_ui_update(void)
             mouse_idle_timer = 1801;
         }
     }
+    gp_ui_holding = (gp_ui_pad_used && mouse_down[BUTTON0]);
+    gp_ui_hide_cursor = (gp_ui_active && !gp_ui_free && !gp_ui_cursor && gp_ui_count > 0);
+#ifdef DEVTOOL
+    {
+        // Diagnostics: log whenever the gamepad menu state changes...
+        static int last_state = -1;
+        int state, focus_kind;
+        focus_kind = -1;
+        i = gp_ui_find_focus();
+        if(i >= 0) focus_kind = gp_ui_widgets[i].kind;
+        state = (gp_ui_active) | (gp_ui_free<<1) | (gp_ui_cursor<<2) | (gp_ui_inventory_mask<<3) | (gp_ui_dragging<<7) | (gp_ui_item_carried<<8) | ((focus_kind+1)<<9);
+        if(state != last_state)
+        {
+            last_state = state;
+            log_message("INFO:   gamepad ui: active=%d free=%d cursor=%d inv_mask=%d dragging=%d carried=%d focus_kind=%d widgets=%d", gp_ui_active, gp_ui_free, gp_ui_cursor, gp_ui_inventory_mask, gp_ui_dragging, gp_ui_item_carried, focus_kind, gp_ui_count);
+        }
+    }
+#endif
     gp_ui_count = 0;
 }

@@ -98,6 +98,10 @@ int gamepad_handle_event(SDL_Event* event);
 extern unsigned char gp_ui_mouse_moved;
 extern unsigned char gp_ui_active;
 extern unsigned char gp_ui_cursor;
+extern unsigned char gp_ui_close_request;
+extern unsigned char gp_ui_hide_cursor;
+extern unsigned char gp_ui_holding;
+extern unsigned char gp_ui_inventory_mask;
 
 
 //-------------------------------------------------------------------------------------------
@@ -366,12 +370,22 @@ void input_update(void)
                 player_device_button_pressed[i][j] = FALSE;
                 player_device_button_unpressed[i][j] = FALSE;
             }
-            player_device_inventory_toggle[i] = FALSE;
-            player_device_inventory_down[i] = FALSE;
-            repeat(j, 4)
+            if(!(gp_ui_inventory_mask & (1<<i)))
             {
-                player_device_panel_pressed[i][j] = FALSE;
+                // (In inventory/equipment panels the D-pad still switches panels and down closes the inventory...)
+                player_device_inventory_toggle[i] = FALSE;
+                player_device_inventory_down[i] = FALSE;
+                repeat(j, 4)
+                {
+                    player_device_panel_pressed[i][j] = FALSE;
+                }
             }
+        }
+        if(gp_ui_close_request && player_device_type[i] > 1 && joystick_is_gamepad[(player_device_type[i]-2) & (MAX_JOYSTICK-1)] && (gp_ui_inventory_mask & (1<<i)))
+        {
+            // B in an inventory/equipment panel closes it, like pressing the Items button...
+            player_device_inventory_toggle[i] = TRUE;
+            gp_ui_close_request = FALSE;
         }
         player_device_button_pressed_copy[i][0] = player_device_button_pressed[i][0];
         player_device_button_pressed_copy[i][1] = player_device_button_pressed[i][1];
@@ -756,6 +770,11 @@ void input_read(void)
         repeat(i, MAX_MOUSE_BUTTON)
         {
             button_down = (button_state >> i) & 1;
+            if(i == BUTTON0 && gp_ui_holding)
+            {
+                // The gamepad is holding the left button on purpose (carrying an item)...
+                continue;
+            }
             if(button_down != mouse_down[i])
             {
                 if(button_down)

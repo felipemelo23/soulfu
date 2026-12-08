@@ -284,6 +284,7 @@ const char ff_map[MAX_FAST_FUNCTION][32] = {
 #define SYS_LOAD                    228
 #define SYS_SCREENPARAMS            229
 #define SYS_CURSORSPEED             230
+#define SYS_PADINVENTORY            231
 #define SYS_MODELCHECKHACK          255
 
 
@@ -1022,6 +1023,7 @@ float script_temp_e;
 float script_temp_f;
 float script_temp_y;
 int   script_temp_i;
+int   script_temp_m;    // Gamepad widget kind...
 int   script_temp_j;
 int   script_temp_k;
 signed char run_script(unsigned char* address, unsigned char* file_start, unsigned char num_int_args, signed int* int_arg_stack, unsigned char num_float_args, float* float_arg_stack)
@@ -2879,6 +2881,19 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                             }
                         }
                         break;
+                    case SYS_PADINVENTORY:
+                        // A player's inventory/equipment panel is open: gamepad focus may use the slots...
+                        // m: bit 0 = panel open, bit 1 = an item is being dragged...
+                        if(m&1)
+                        {
+                            gp_ui_inventory_mask |= (1<<(j&3));
+                        }
+                        else
+                        {
+                            gp_ui_inventory_mask &= ~(1<<(j&3));
+                        }
+                        gp_ui_item_carried = ((m&2) != 0);
+                        break;
                     case SYS_CURSORSPEED:
                         // Gamepad cursor speed setting, 0-255 (128 is normal)...
                         gp_cursor_speed = 0.25f + ((m&255)/255.0f)*1.75f;
@@ -4323,6 +4338,9 @@ log_message("ERROR:  Membuffer MAPBUFFER requested...");
                     case SYS_INPUTACTIVE:
                         // Returns the current input active timer...
                         i = input_active;
+                        break;
+                    case SYS_PADINVENTORY:
+                        i = (gp_ui_inventory_mask != 0);
                         break;
                     case SYS_LOCALPLAYERINPUT:
                         // Used by WSTATUS window to read player inputs for inventory control via joystick/keyboard...
@@ -6276,8 +6294,14 @@ float_stack_head-=num_float_args;
                 // Let the gamepad focus on it...  Scripts pass 1 as the alt text for real buttons (ButtonImage,
                 // WindowYesBox), which means "focusable, no tooltip".  Other images only count if they have
                 // alt text (or are hotspots with no image), so decorations and flags aren't reached...
-                if(ptr_to_u32(arg_address) == 1)
+                script_temp_m = GP_KIND_BUTTON;
+                if(ptr_to_u32(arg_address) == 1 || ptr_to_u32(arg_address) == 2)
                 {
+                    // 1 is a button, 2 is an inventory/equipment slot (items can be picked up and dropped)...
+                    if(ptr_to_u32(arg_address) == 2)
+                    {
+                        script_temp_m = GP_KIND_ITEM;
+                    }
                     arg_address = NULL;
                     script_temp_i = TRUE;
                 }
@@ -6287,7 +6311,7 @@ float_stack_head-=num_float_args;
                 }
                 if(script_temp_i)
                 {
-                    gp_ui_register(GP_KIND_BUTTON, e, f, script_temp_e, script_temp_f, current_object_data, current_object_item, 0);
+                    gp_ui_register(script_temp_m, e, f, script_temp_e, script_temp_f, current_object_data, current_object_item, 0);
                 }
 
 

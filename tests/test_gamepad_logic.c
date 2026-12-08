@@ -47,12 +47,26 @@ static void test_repeat_fire(void)
     assert(gp_repeat_fire(1, &timer) == 1);
 }
 
+static void test_repeat_fire_ms(void)
+{
+    unsigned int next = 0;
+    assert(gp_repeat_fire_ms(1, 1000, &next, 400, 150) == 1);
+    assert(gp_repeat_fire_ms(1, 1100, &next, 400, 150) == 0);
+    assert(gp_repeat_fire_ms(1, 1399, &next, 400, 150) == 0);
+    assert(gp_repeat_fire_ms(1, 1400, &next, 400, 150) == 1);
+    assert(gp_repeat_fire_ms(1, 1500, &next, 400, 150) == 0);
+    assert(gp_repeat_fire_ms(1, 1550, &next, 400, 150) == 1);
+    assert(gp_repeat_fire_ms(0, 1560, &next, 400, 150) == 0);
+    assert(gp_repeat_fire_ms(1, 1570, &next, 400, 150) == 1);
+}
+
 int main(void)
 {
     test_axis_norm();
     test_trigger();
     test_focus_pick();
     test_repeat_fire();
+    test_repeat_fire_ms();
     printf("OK\n");
     return 0;
 }

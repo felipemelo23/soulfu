@@ -82,4 +82,5 @@ Files to touch: `language/<NAME>.txt` (Latin-1, same 329 lines/numbering as `ENG
   left click, B into Escape. During a game only the windows listed in `gp_ui_game_windows` capture the pad (HUD windows must not). In a menu the right stick moves a free cursor; outside menus L3/R3 toggles it.
 - To make a new kind of widget navigable, register it in its opcode; no script changes are needed.
 - Test shell note: there is no `timeout`; run `./soulfu &`, `sleep`, `kill`.
-
+- Inventory/equipment: while a WSTATUS panel is open (`SYS_PADINVENTORY`), its slots (`RowIcon`, sentinel alt text `2` = `GP_KIND_ITEM`) are focus targets.
+  A picks up (mouse button held) and A again drops, B cancels or closes the panel, X is a right click (use/equip). Alt text `1` = plain button.

@@ -476,6 +476,7 @@
 #define SYS_LOAD                    228
 #define SYS_SCREENPARAMS            229
 #define SYS_CURSORSPEED             230
+#define SYS_PADINVENTORY            231
 #define SYS_MODELCHECKHACK          255
 
 
