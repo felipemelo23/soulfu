@@ -19,6 +19,40 @@ Spawn()
 
 
 //-----------------------------------------------------------------------
+// Development builds skip the intro and the main menu, and go straight to the character
+// selection for a local game (same thing the Local Game button does)...
+// Returns TRUE if the game was started...
+int DevStart()
+  float screenx, xadd, xpos
+
+  if(SystemGet(SYS_DEVTOOL, 0, 0) == FALSE)
+    return FALSE
+  if(WMAIN.NumberOfLocalPlayers() == 0)
+    // No controls set up yet, so the player has to use the menu...
+    return FALSE
+
+  screenx = SystemGet(SYS_SCREENPARAMS, 0, 2)
+  xadd = screenx / 2
+  xpos = xadd / 2
+
+  StopMusic()
+  GoPoof(POOF_ALL_OTHER_WINDOWS)
+  MAPGEN.Setup()
+  MAPGEN.SetCurrentRoom(0)
+  SystemSet(SYS_JOINGAME, 255, 255, 255)
+  if(SystemGet(SYS_PLAYERDEVICE, 0, PLAYER_DEVICE_TYPE)!=PLAYER_DEVICE_NONE)
+    Spawn(WINDOW, xpos, 80.0, 0.0, "FILE:WSPAWN.RUN")
+  if(SystemGet(SYS_PLAYERDEVICE, 1, PLAYER_DEVICE_TYPE)!=PLAYER_DEVICE_NONE)
+    Spawn(WINDOW, xpos + xadd, 80.0, 1.0, "FILE:WSPAWN.RUN")
+  if(SystemGet(SYS_PLAYERDEVICE, 2, PLAYER_DEVICE_TYPE)!=PLAYER_DEVICE_NONE)
+    Spawn(WINDOW, xpos, 210.0, 2.0, "FILE:WSPAWN.RUN")
+  if(SystemGet(SYS_PLAYERDEVICE, 3, PLAYER_DEVICE_TYPE)!=PLAYER_DEVICE_NONE)
+    Spawn(WINDOW, xpos + xadd, 210.0, 3.0, "FILE:WSPAWN.RUN")
+  Spawn(WINDOW, screenx / 2, 280.0, 1.0, "FILE:WLEAVE.RUN")
+  return TRUE
+
+
+//-----------------------------------------------------------------------
 Refresh()
   int    i, self, file, count, testing, skip_intro
   float midx, w
@@ -30,6 +64,11 @@ Refresh()
   skip_intro = (FileReadByte(file, 71)>>1)&1
 
   midx = SystemGet(SYS_SCREENPARAMS, 0, 2) / 2
+
+  if(!testing)
+    if(DevStart())
+      GoPoof(POOF_SELF)
+      return 0
 
   if (!testing && skip_intro)
     Spawn(WINDOW, midx, 150.0, 1.0, "FILE:WMAIN.RUN")
