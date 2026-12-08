@@ -157,6 +157,7 @@ unsigned int texture_bad_mpflor00 = 0;
 
 
 unsigned int max_texture_size = 256;
+float max_anisotropy = 1.0f;
 
 
 
@@ -1749,6 +1750,7 @@ signed char display_load_texture(unsigned char* index)
     else
     {
         glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_LINEAR);
+        if(max_anisotropy > 1.0f) glTexParameterf(GL_TEXTURE_2D, 0x84FE /* GL_TEXTURE_MAX_ANISOTROPY_EXT */, max_anisotropy);
         if(file_is_mip)
         {
             glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_LINEAR_MIPMAP_LINEAR);  // Best, but looks noisy (graphics card issue?)
@@ -2123,6 +2125,7 @@ signed char display_setup(unsigned short size_x, unsigned short size_y, unsigned
     int value;
     int i;
     unsigned int flags;
+    int native_size = FALSE;
 
 
     // Let's get started...
@@ -2145,6 +2148,7 @@ signed char display_setup(unsigned short size_x, unsigned short size_y, unsigned
     if(size_x <= 0 || size_y <= 0)
     {
         SDL_DisplayMode desktop;
+        native_size = TRUE;
         if(SDL_GetDesktopDisplayMode(0, &desktop) == 0 && desktop.w > 0 && desktop.h > 0)
         {
             size_x = desktop.w;
@@ -2205,9 +2209,9 @@ signed char display_setup(unsigned short size_x, unsigned short size_y, unsigned
     }
 
 
-    flags = SDL_WINDOW_OPENGL;
+    flags = SDL_WINDOW_OPENGL | SDL_WINDOW_ALLOW_HIGHDPI;
     display_full_screen = full_screen; // remember global value...
-    if(full_screen) { flags |= SDL_WINDOW_FULLSCREEN;  log_message("INFO:   Requested fullscreen mode..."); }
+    if(full_screen) { flags |= (native_size ? SDL_WINDOW_FULLSCREEN_DESKTOP : SDL_WINDOW_FULLSCREEN);  log_message("INFO:   Requested fullscreen mode..."); }
 
     main_window = SDL_CreateWindow("SoulFu", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
         size_x, size_y, flags);
@@ -2243,6 +2247,7 @@ signed char display_setup(unsigned short size_x, unsigned short size_y, unsigned
 
 
     // Remember how big our display is...
+    if(native_size) SDL_GetWindowSize(main_window, &size_x, &size_y);   // The window may be smaller than the desktop (menu bar...)
     screen_x = size_x;
     screen_y = size_y;
     virtual_y = 300.0f;
@@ -2277,6 +2282,13 @@ signed char display_setup(unsigned short size_x, unsigned short size_y, unsigned
     glGetIntegerv(GL_MAX_TEXTURE_SIZE, &value);
     log_message("INFO:     Max Tex Size  == %d", value);
     max_texture_size = (unsigned int) value;
+    max_anisotropy = 1.0f;
+    if(strstr((const char*) glGetString(GL_EXTENSIONS), "GL_EXT_texture_filter_anisotropic"))
+    {
+        glGetFloatv(0x84FF /* GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT */, &max_anisotropy);
+        if(max_anisotropy > 16.0f) max_anisotropy = 16.0f;
+    }
+    log_message("INFO:     Anisotropy    == %.0fx", max_anisotropy);
     SDL_GL_GetAttribute( SDL_GL_DOUBLEBUFFER, &value );
     log_message("INFO:     Double Buffer == %d", value);
     SDL_GL_GetAttribute( SDL_GL_STENCIL_SIZE, &value );
