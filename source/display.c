@@ -166,7 +166,7 @@ unsigned int max_texture_size = 256;
 #define display_clear_zbuffer()         { glClear(GL_DEPTH_BUFFER_BIT); }
 #define display_clear_buffers()         { glClearColor(color_temp[0]*ONE_OVER_255, color_temp[1]*ONE_OVER_255, color_temp[2]*ONE_OVER_255, 1.0);  if(volumetric_shadows_on) { glClearStencil(8);  glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT); } else { glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); } }
 #define display_swap()                  { SDL_GL_SwapWindow(main_window); }
-#define display_viewport(x, y, w, h)    { glViewport(x, y, w, h); }
+#define display_viewport(x, y, w, h)    { display_set_viewport(x, y, w, h); }
 float global_depth_min = 0.066f;
 #define display_zbuffer_on()            { glEnable(GL_DEPTH_TEST);  glDepthMask(TRUE);  glDepthFunc(GL_LEQUAL); }
 #define display_zbuffer_shadow()        { glEnable(GL_DEPTH_TEST);  glDepthMask(FALSE); glDepthFunc(GL_GEQUAL); }
@@ -1489,7 +1489,7 @@ void display_unload_all_textures(void)
         filetype = *(index+4);
         if((filetype & 15) == SDF_FILE_IS_RGB)
         {
-            data = (unsigned char*) sdf_read_unsigned_int(index);
+            data = (unsigned char*) sdf_read_ptr(index);
             if((*(data+1)) & TEXTURE_ON_CARD)  glDeleteTextures(1, (unsigned int*) (data+2));
         }
     }
@@ -1543,7 +1543,7 @@ signed char display_load_texture(unsigned char* index)
 
 
     // Start reading the file...
-    data = (unsigned char*) sdf_read_unsigned_int(index);
+    data = (unsigned char*) sdf_read_ptr(index);
     size_x = sdf_read_unsigned_short(data+6);
     size_y = sdf_read_unsigned_short(data+8);
     data+=10;
@@ -1701,7 +1701,7 @@ signed char display_load_texture(unsigned char* index)
 
 
     // Now load the texture onto the graphics card...  We do have a graphics card, right?
-    data = (unsigned char*) sdf_read_unsigned_int(index);
+    data = (unsigned char*) sdf_read_ptr(index);
     if((*(data+1)) & TEXTURE_ON_CARD)  glDeleteTextures(1, (unsigned int*) (data+2));
     switch(filename[0])
     {
@@ -1949,7 +1949,7 @@ signed char display_load_texture(unsigned char* index)
 
     // Remember important textures that I hardcoded for windows and stuff...
     if(strcmp(filename, "=ASCII") == 0)   texture_ascii    = *((unsigned int*) (data+2));
-    if(strcmp(filename, "=ASCII") == 0)   texture_ascii_ptr= (unsigned int) data;
+    if(strcmp(filename, "=ASCII") == 0)   texture_ascii_ptr= ptr_to_u32(data);
     if(strcmp(filename, "=BOOKFNT") == 0) texture_bookfnt  = *((unsigned int*) (data+2));
     if(strcmp(filename, "=PAPER0") == 0)  texture_paper[0] = *((unsigned int*) (data+2));
     if(strcmp(filename, "=PAPER1") == 0)  texture_paper[1] = *((unsigned int*) (data+2));
@@ -2055,6 +2055,67 @@ unsigned char display_extension_supported(unsigned char* extension_name)
 }
 
 //-----------------------------------------------------------------------------------------------
+// The game renders at screen_x * screen_y, but the window (especially in fullscreen or on high-DPI
+// displays) can be bigger.  Scale to fit, keep the aspect ratio and center it...
+static float display_layout(float* offx, float* offy)
+{
+    int ww = 0, wh = 0;
+    float s = 1.0f;
+    SDL_GetWindowSize(main_window, &ww, &wh);
+    *offx = 0.0f;  *offy = 0.0f;
+    if(ww > 0 && wh > 0 && screen_x > 0 && screen_y > 0)
+    {
+        float sx = ww / (float) screen_x;
+        float sy = wh / (float) screen_y;
+        s = (sx < sy) ? sx : sy;
+        *offx = (ww - screen_x*s) * 0.5f;
+        *offy = (wh - screen_y*s) * 0.5f;
+    }
+    return s;
+}
+
+float display_window_to_game_x(float x)
+{
+    float ox, oy, s = display_layout(&ox, &oy);
+    return (x - ox) / s;
+}
+
+float display_window_to_game_y(float y)
+{
+    float ox, oy, s = display_layout(&ox, &oy);
+    return (y - oy) / s;
+}
+
+float display_game_to_window_x(float x)
+{
+    float ox, oy, s = display_layout(&ox, &oy);
+    return x*s + ox;
+}
+
+float display_game_to_window_y(float y)
+{
+    float ox, oy, s = display_layout(&ox, &oy);
+    return y*s + oy;
+}
+
+void display_set_viewport(int x, int y, int w, int h)
+{
+    int dw = 0, dh = 0, ww = 0, wh = 0;
+    float ox, oy, s = display_layout(&ox, &oy);
+    SDL_GL_GetDrawableSize(main_window, &dw, &dh);
+    SDL_GetWindowSize(main_window, &ww, &wh);
+    if(ww > 0 && wh > 0)
+    {
+        float kx = dw / (float) ww;
+        float ky = dh / (float) wh;
+        glViewport((int) ((ox + x*s)*kx), (int) ((oy + y*s)*ky), (int) (w*s*kx), (int) (h*s*ky));
+    }
+    else
+    {
+        glViewport(x, y, w, h);
+    }
+}
+
 signed char display_setup(unsigned short size_x, unsigned short size_y, unsigned char color_depth, unsigned char z_depth, unsigned char full_screen)
 {
     // <ZZ> This function initializes the display via SDL and GL.
@@ -2168,6 +2229,12 @@ signed char display_setup(unsigned short size_x, unsigned short size_y, unsigned
     screen_y = size_y;
     virtual_y = 300.0f;
     virtual_x = screen_x * virtual_y / screen_y;
+    {
+        int dw=0, dh=0, ww=0, wh=0;
+        SDL_GL_GetDrawableSize(main_window, &dw, &dh);
+        SDL_GetWindowSize(main_window, &ww, &wh);
+        log_message("INFO:     Window %dx%d, drawable %dx%d, game %dx%d", ww, wh, dw, dh, screen_x, screen_y);
+    }
     display_viewport(0,0,screen_x,screen_y);
 
 
@@ -2722,7 +2789,7 @@ unsigned int display_get_texture(char* filename)
     data = sdf_find_filetype(filename, SDF_FILE_IS_RGB);
     if(data)
     {
-        data = (unsigned char*) sdf_read_unsigned_int(data);
+        data = (unsigned char*) sdf_read_ptr(data);
         return (*((unsigned int*) (data+2)));
     }
     return 0;
@@ -2735,7 +2802,7 @@ void display_kanji_setup(void)
     kanji_data = sdf_find_filetype("KANJI", SDF_FILE_IS_DAT);
     if(kanji_data)
     {
-        kanji_data = (unsigned char*) sdf_read_unsigned_int(kanji_data);
+        kanji_data = (unsigned char*) sdf_read_ptr(kanji_data);
     }
 }
 

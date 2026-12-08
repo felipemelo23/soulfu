@@ -1619,7 +1619,7 @@ unsigned char* src_mega_find_function(unsigned char* functionstring, unsigned ch
     if(index != NULL)
     {
         // Found the file, so now look for the function
-        data = (unsigned char*) sdf_read_unsigned_int(index);
+        data = (unsigned char*) sdf_read_ptr(index);
         entry_offset = src_find_function_entry(data, functionname);
         if(entry_offset)
         {
@@ -1635,7 +1635,7 @@ unsigned char* src_mega_find_function(unsigned char* functionstring, unsigned ch
             if(index != NULL)
             {
                 // Found the file, so now look for the function
-                data = (unsigned char*) sdf_read_unsigned_int(index);
+                data = (unsigned char*) sdf_read_ptr(index);
                 entry_offset = src_find_function_entry(data, functionname);
                 if(entry_offset)
                 {
@@ -2042,6 +2042,7 @@ signed char src_functionize(unsigned char* index, char* filename)
     unsigned char opcode;
     unsigned short offset;
     unsigned int file_index;
+    unsigned char* file_index_ptr;
     int i, j;
     unsigned char newfilename[9], newfiletype;
 
@@ -2054,7 +2055,7 @@ signed char src_functionize(unsigned char* index, char* filename)
 
 
     // Figure out where our data is, and where it stops
-    data = (unsigned char*) sdf_read_unsigned_int(index);
+    data = (unsigned char*) sdf_read_ptr(index);
     lastdata = data + (sdf_read_unsigned_int(index+4) & 0x00FFFFFF);
     datastart = data;
 
@@ -2106,10 +2107,10 @@ signed char src_functionize(unsigned char* index, char* filename)
         if(data[2] == 'F' && data[3] == 'I' && data[4] == 'L' && data[5] == 'E' && data[6] == ':')
         {
             // It's a weird "FILE:BLAH.BLA" type of string
-            file_index = (unsigned int) sdf_find_index(data+2+5);
-            if(file_index)
+            file_index_ptr = sdf_find_index(data+2+5);
+            if(file_index_ptr)
             {
-                file_index = sdf_read_unsigned_int((unsigned char*) file_index);
+                file_index = sdf_read_unsigned_int(file_index_ptr);
                 #ifdef VERBOSE_COMPILE
                     log_message("INFO:     Found file %s at 0x%x", data+2+5, file_index);
                 #endif
@@ -2149,7 +2150,7 @@ signed char src_functionize(unsigned char* index, char* filename)
             #ifdef VERBOSE_COMPILE
                log_message("INFO:     Found string %s at 0x%x", data+2, (data+2));
             #endif
-            sdf_write_unsigned_int(datastart+offset, (unsigned int) (data+2));
+            sdf_write_ptr(datastart+offset, data+2);
         }
 
 
@@ -2195,7 +2196,7 @@ signed char src_functionize(unsigned char* index, char* filename)
 
                 // Fill in the call address...
                 calladdress = src_mega_find_function(data, filename, SRC_REQUEST_OFFSET);
-                sdf_write_unsigned_int(addresslocation, (unsigned int) calladdress);
+                sdf_write_ptr(addresslocation, calladdress);
 
 
                 // Error check...
@@ -2211,12 +2212,12 @@ signed char src_functionize(unsigned char* index, char* filename)
 
                 // Fill in the argument address...   +1 to ignore return value...
                 calladdress = src_mega_find_function(data, filename, SRC_REQUEST_ARGUMENTS)+1;
-                sdf_write_unsigned_int(addresslocation+8, (unsigned int) calladdress);
+                sdf_write_ptr(addresslocation+8, calladdress);
 
 
                 // Fill in the filestart address...
                 calladdress = src_mega_find_function(data, filename, SRC_REQUEST_FILESTART);
-                sdf_write_unsigned_int(addresslocation+12, (unsigned int) calladdress);
+                sdf_write_ptr(addresslocation+12, calladdress);
 
 
                 // Skip the function name and the trailing zero
@@ -2224,7 +2225,7 @@ signed char src_functionize(unsigned char* index, char* filename)
 
 
                 // Fill in the return address...
-                sdf_write_unsigned_int(addresslocation+4, (unsigned int) data);
+                sdf_write_ptr(addresslocation+4, data);
             }
             else
             {
@@ -2329,7 +2330,7 @@ signed char src_compilerize(unsigned char* index, unsigned char* filename)
     oldindex = sdf_find_filetype(filename, SDF_FILE_IS_RUN);
     if(oldindex != NULL)
     {
-        data = (unsigned char*) sdf_read_unsigned_int(oldindex);
+        data = (unsigned char*) sdf_read_ptr(oldindex);
         src_buffer_used = (unsigned short) (sdf_read_unsigned_int(oldindex+4) & 0x00FFFFFF);
         memcpy(src_buffer, data, src_buffer_used);
     }
@@ -2345,7 +2346,7 @@ signed char src_compilerize(unsigned char* index, unsigned char* filename)
     // Just like sdf_open...
     sdf_read_first_line = FALSE;
     sdf_read_remaining = sdf_read_unsigned_int(index+4) & 0x00FFFFFF;
-    sdf_read_file = (unsigned char*) sdf_read_unsigned_int(index);
+    sdf_read_file = (unsigned char*) sdf_read_ptr(index);
     sdf_read_line_number = 0;
 
 
@@ -2396,7 +2397,7 @@ signed char src_compilerize(unsigned char* index, unsigned char* filename)
     // Just like sdf_open...
     sdf_read_first_line = FALSE;
     sdf_read_remaining = sdf_read_unsigned_int(index+4) & 0x00FFFFFF;
-    sdf_read_file = (unsigned char*) sdf_read_unsigned_int(index);
+    sdf_read_file = (unsigned char*) sdf_read_ptr(index);
     sdf_read_line_number = 0;
 
 
@@ -2876,7 +2877,7 @@ signed char src_headerize(unsigned char* index, unsigned char* filename)
     // Just like sdf_open...
     sdf_read_first_line = FALSE;
     sdf_read_remaining = sdf_read_unsigned_int(index+4) & 0x00FFFFFF;
-    sdf_read_file = (unsigned char*) sdf_read_unsigned_int(index);
+    sdf_read_file = (unsigned char*) sdf_read_ptr(index);
     sdf_read_line_number = 0;
 
 
@@ -3033,7 +3034,7 @@ signed char src_headerize(unsigned char* index, unsigned char* filename)
     #endif
     sdf_read_first_line = FALSE;
     sdf_read_remaining = sdf_read_unsigned_int(index+4) & 0x00FFFFFF;
-    sdf_read_file = (unsigned char*) sdf_read_unsigned_int(index);
+    sdf_read_file = (unsigned char*) sdf_read_ptr(index);
     sdf_read_line_number = 0;
 
 
@@ -3100,7 +3101,7 @@ signed char src_headerize(unsigned char* index, unsigned char* filename)
     // Now search for strings to append to the header...  Just like above...
     sdf_read_first_line = FALSE;
     sdf_read_remaining = sdf_read_unsigned_int(index+4) & 0x00FFFFFF;
-    sdf_read_file = (unsigned char*) sdf_read_unsigned_int(index);
+    sdf_read_file = (unsigned char*) sdf_read_ptr(index);
     sdf_read_line_number = 0;
 
 
@@ -3243,7 +3244,7 @@ signed char src_headerize(unsigned char* index, unsigned char* filename)
         index = sdf_find_filetype(filename, SDF_FILE_IS_RUN);
         if(index != NULL)
         {
-            data = (unsigned char*) sdf_read_unsigned_int(index);
+            data = (unsigned char*) sdf_read_ptr(index);
             make_new_file = FALSE;
         }
         else
@@ -3303,7 +3304,7 @@ signed char src_headerize(unsigned char* index, unsigned char* filename)
     index = sdf_find_filetype(filename, SDF_FILE_IS_RUN);
     if(index != NULL)
     {
-        data = (unsigned char*) sdf_read_unsigned_int(index);
+        data = (unsigned char*) sdf_read_ptr(index);
         free(data);
         *(index+4) = SDF_FILE_IS_UNUSED;
     }

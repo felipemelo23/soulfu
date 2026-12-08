@@ -28,6 +28,7 @@ unsigned short onscreen_draw_count;
 
 #include "soulfu.h"
 
+#include "arena.c"
 #include "logfile.c"
 #include "gameseed.c"
 #include "common.c"
@@ -710,7 +711,7 @@ int main(int argc, char *argv[])
   data = sdf_find_filetype("VERSION", SDF_FILE_IS_DAT);
   if(data)
   {
-    data = (unsigned char*) sdf_read_unsigned_int(data);
+    data = (unsigned char*) sdf_read_ptr(data);
   }
   log_message("INFO:   SoulFu version %s", EXECUTABLE_VERSION);
   generate_game_seed();
@@ -748,7 +749,7 @@ int main(int argc, char *argv[])
   config = sdf_find_filetype("CONFIG", SDF_FILE_IS_DAT);
   if(config)
   {
-    config = (unsigned char*) sdf_read_unsigned_int(config);
+    config = (unsigned char*) sdf_read_ptr(config);
     screen_size = (*(config+68)) & (MAX_SCREEN_SIZES-1);
     bit_depth = *(config+69);
     z_depth = *(config+70);
@@ -843,7 +844,7 @@ int main(int argc, char *argv[])
   script = sdf_find_filetype("WSTART", SDF_FILE_IS_RUN);
   if(script)
   {
-    script = (unsigned char*) sdf_read_unsigned_int(script);
+    script = (unsigned char*) sdf_read_ptr(script);
     obj_spawn(WINDOW, virtual_x / 2, virtual_y / 2, 0, script, MAX_WINDOW);
     repeat(i, promotion_count)
     {

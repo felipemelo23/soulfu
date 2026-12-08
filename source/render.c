@@ -110,10 +110,10 @@ unsigned char* render_generate_model_world_data(unsigned char* data, unsigned sh
 
     // Go to the current base model
     if(frame >= num_bone_frame) frame = 0;
-    frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)));
+    frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)))));
     base_model = *(frame_data+2);  frame_data+=11;
     data = data + (base_model*20);
-    base_model_data = *((unsigned char**) data);
+    base_model_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));
 
 
     base_model_data+=4;
@@ -221,12 +221,12 @@ void render_fix_model_to_bone_length(unsigned char* data, unsigned short frame, 
 
 
     // Go to the current base model
-    frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)));
+    frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)))));
     base_model = *(frame_data + 2);
     data = data + (base_model*20) + (num_base_model*20*detail_level);
-    base_model_data = *((unsigned char**) data);  data+=12;
-    joint_size_data = *((float**) data);  data+=4;
-    bone_data = *((unsigned char**) data);
+    base_model_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));  data+=12;
+    joint_size_data = ((float*) u32_to_ptr(*((unsigned int*) data)));  data+=4;
+    bone_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));
 
 
     base_model_data+=4;
@@ -356,11 +356,11 @@ void render_crunch_bone(unsigned char* data, unsigned short frame, unsigned shor
 
 
     // Go to the current base model
-    frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)));
+    frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)))));
     base_model = *(frame_data + 2);
     data = data + (base_model*20) + (num_base_model*20*detail_level);
-    base_model_data = *((unsigned char**) data);  data+=16;
-    bone_data = *((unsigned char**) data);
+    base_model_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));  data+=16;
+    bone_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));
 
 
     base_model_data+=6;
@@ -447,11 +447,11 @@ void render_crunch_vertex(unsigned char* data, unsigned short frame, unsigned sh
 
 
     // Go to the current base model
-    frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)));
+    frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)))));
     base_model = *(frame_data + 2);
     data = data + (base_model*20) + (num_base_model*20*detail_level);
-    base_model_data = *((unsigned char**) data);  data+=16;
-    bone_data = *((unsigned char**) data);
+    base_model_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));  data+=16;
+    bone_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));
 
 
     num_vertex = *((unsigned short*) base_model_data); base_model_data+=6;
@@ -655,7 +655,7 @@ void render_crunch_rdy(unsigned char* data)
     repeat(frame, num_bone_frame)
     {
         // Go to the current base model
-        frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)));
+        frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)))));
         base_model = *(frame_data + 2);
         if(base_crunched[base_model] == FALSE)
         {
@@ -664,7 +664,7 @@ void render_crunch_rdy(unsigned char* data)
             repeat(detail_level, num_detail_level)
             {
                 base_model_data = data + (base_model*20) + (num_base_model*20*detail_level);
-                base_model_data = *((unsigned char**) base_model_data);
+                base_model_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) base_model_data)));
                 num_vertex = *((unsigned short*) base_model_data);  base_model_data+=6;
                 num_bone = *((unsigned short*) base_model_data);
 
@@ -708,7 +708,7 @@ void render_crunch_all(unsigned char mask)
             sdf_get_filename(i, filename, &filetype);
             if(filetype == SDF_FILE_IS_RDY)
             {
-                file_start = (unsigned char*) sdf_read_unsigned_int(index);
+                file_start = (unsigned char*) sdf_read_ptr(index);
                 render_crunch_rdy(file_start);
             }
         }
@@ -828,10 +828,10 @@ void hide_vertices(unsigned char* data, unsigned short frame, unsigned char do_h
         data+=(MAX_DDD_SHADOW_TEXTURE);
 
         // Go to the current base model
-        frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)));
+        frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)))));
         base_model = *(frame_data+2);  frame_data+=11;
         data = data + (base_model*20);
-        base_model_data = *((unsigned char**) data);
+        base_model_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));
         num_vertex = *((unsigned short*) base_model_data); base_model_data+=8;
 
         repeat(i, num_vertex)
@@ -878,11 +878,11 @@ void render_rotate_bones(unsigned char* data, unsigned short frame, signed char 
 
 
     // Go to the current base model
-    frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)));
+    frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)))));
     base_model = *(frame_data + 2);
     data = data + (base_model*20) + (num_base_model*20*detail_level);
-    base_model_data = *((unsigned char**) data);  data+=16;
-    bone_data = *((unsigned char**) data);
+    base_model_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));  data+=16;
+    bone_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));
 
 
     base_model_data+=4;
@@ -1355,7 +1355,7 @@ void setup_shadow(void)
                     #ifdef VERBOSE_COMPILE
                         log_message("INFO:     Found file");
                     #endif
-                    data = (unsigned char*) sdf_read_unsigned_int(data);
+                    data = (unsigned char*) sdf_read_ptr(data);
                     value = *((unsigned int*) (data+2));
                 }
                 shadow_texture[i] = value;
@@ -1580,15 +1580,15 @@ void render_generate_bone_normals(unsigned char* data, unsigned short frame)
     data+=(ACTION_MAX<<1);
     data+=(MAX_DDD_SHADOW_TEXTURE);
 
-    frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)));
+    frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)))));
     base_model = *(frame_data + 2);
 //log_message("INFO:   Base model %d", base_model);
     detail_level = 0;
 
     data = data + (base_model*20) + (num_base_model*20*detail_level);
-    bone_data = *((unsigned char**) data);
+    bone_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));
     num_bone = *((unsigned short*) (bone_data+6));
-    bone_data = *((unsigned char**) (data+16));
+    bone_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+16))));
 
 
     normal_data = frame_data+11;
@@ -1781,13 +1781,13 @@ unsigned char render_insert_tex_vertex(unsigned char* data, unsigned short frame
 
 
     // Go to the current base model
-    frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)));
+    frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)))));
     base_model = *(frame_data + 2);
     detail_level = 0;
     data = data + (base_model*20) + (num_base_model*20*detail_level);
-    base_model_data = *((unsigned char**) data);  data+=4;
-    tex_vertex_data =  *((unsigned char**) data);  data+=4;
-    texture_data = *((unsigned char**) data);
+    base_model_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));  data+=4;
+    tex_vertex_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));  data+=4;
+    texture_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));
 
     base_model_data+=2;
     num_tex_vertex = *((unsigned short*) base_model_data);
@@ -1930,17 +1930,17 @@ unsigned char render_insert_tex_vertex(unsigned char* data, unsigned short frame
     if(amount_to_add != 0)
     {
         // Update all base model pointers at start of file
-        *((unsigned char**) data) += amount_to_add;  data+=4;
-        *((unsigned char**) data) += amount_to_add;  data+=4;
-        *((unsigned char**) data) += amount_to_add;  data+=4;
+        ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_to_add;  data+=4;
+        ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_to_add;  data+=4;
+        ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_to_add;  data+=4;
         base_model++;
         while(base_model < num_base_model)
         {
-            *((unsigned char**) data) += amount_to_add;  data+=4;
-            *((unsigned char**) data) += amount_to_add;  data+=4;
-            *((unsigned char**) data) += amount_to_add;  data+=4;
-            *((unsigned char**) data) += amount_to_add;  data+=4;
-            *((unsigned char**) data) += amount_to_add;  data+=4;
+            ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_to_add;  data+=4;
+            ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_to_add;  data+=4;
+            ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_to_add;  data+=4;
+            ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_to_add;  data+=4;
+            ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_to_add;  data+=4;
             base_model++;
         }
 
@@ -1950,7 +1950,7 @@ unsigned char render_insert_tex_vertex(unsigned char* data, unsigned short frame
         {
             repeat(i, num_bone_frame)
             {
-                *((unsigned char**) data) += amount_to_add;  data+=4;
+                ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_to_add;  data+=4;
             }
         }
         return TRUE;
@@ -2007,13 +2007,13 @@ unsigned char render_pregenerate_normals(unsigned char* data, unsigned short fra
 
 
     // Go to the current base model
-    frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)));
+    frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)))));
     base_model = *(frame_data + 2);
     frame_data+=11;
     data = data + (base_model*20) + (num_base_model*20*detail_level);
-    base_model_data = *((unsigned char**) data);  data+=8;
-    texture_data = *((unsigned char**) data); data+=8;
-    bone_data_start = *((unsigned char**) data);
+    base_model_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));  data+=8;
+    texture_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data))); data+=8;
+    bone_data_start = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));
 
 
     num_vertex = *((unsigned short*) base_model_data);
@@ -2314,14 +2314,14 @@ void render_joint_size(unsigned char* data, unsigned short frame, unsigned short
     data+=(ACTION_MAX<<1);
     data+=(MAX_DDD_SHADOW_TEXTURE);
 
-    frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)));
+    frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)))));
     base_model = *(frame_data + 2);
     detail_level = 0;
 
     data = data + (base_model*20) + (num_base_model*20*detail_level);
-    joint_data = *((unsigned char**) data);
+    joint_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));
     num_joint = *((unsigned short*) (joint_data+4));
-    joint_data = *((unsigned char**) (data+12));
+    joint_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+12))));
     if(joint < num_joint)
     {
         joint_data+=(joint<<2);
@@ -2366,12 +2366,12 @@ void render_attach_vertex_to_bone(unsigned char* data, unsigned short frame, uns
 
 
     // Go to the current base model
-    frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)));
+    frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)))));
     base_model = *(frame_data + 2);
     detail_level = 0;
     data = data + (base_model*20) + (num_base_model*20*detail_level);
-    base_model_data = *((unsigned char**) data);  data+=4;
-    bone_data =  *((unsigned char**) (data+12));
+    base_model_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));  data+=4;
+    bone_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+12))));
     num_vertex = *((unsigned short*) base_model_data); base_model_data+=4;
     if(vertex >= num_vertex) return;
     num_joint = *((unsigned short*) base_model_data); base_model_data+=2;
@@ -2649,11 +2649,11 @@ void render_gnomify_working_direction(unsigned char* data, unsigned short frame,
     if(frame >= num_bone_frame) { return; }
     data+=(ACTION_MAX<<1);
     data+=(MAX_DDD_SHADOW_TEXTURE);
-    frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)));
+    frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)))));
     base_model = *(frame_data + 2);
     detail_level = 0;
     data = data + (base_model*20) + (num_base_model*20*detail_level);
-    data = *((unsigned char**) data);
+    data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));
     data+=4;
     num_joint = *((unsigned short*) data);  data+=2;
     num_bone =  *((unsigned short*) data);
@@ -2693,11 +2693,11 @@ void render_gnomify_affect_joint(unsigned char* data, unsigned short frame, unsi
     if(frame >= num_bone_frame) { return; }
     data+=(ACTION_MAX<<1);
     data+=(MAX_DDD_SHADOW_TEXTURE);
-    frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)));
+    frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)))));
     base_model = *(frame_data + 2);
     detail_level = 0;
     data = data + (base_model*20) + (num_base_model*20*detail_level);
-    data = *((unsigned char**) data);
+    data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));
     data+=4;
     num_joint = *((unsigned short*) data);  data+=2;
     num_bone =  *((unsigned short*) data);
@@ -2745,11 +2745,11 @@ void render_joint_from_vertex_location(unsigned char* data, unsigned short frame
     if(frame >= num_bone_frame) { return; }
     data+=(ACTION_MAX<<1);
     data+=(MAX_DDD_SHADOW_TEXTURE);
-    frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)));
+    frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)))));
     base_model = *(frame_data + 2);
     detail_level = 0;
     data = data + (base_model*20) + (num_base_model*20*detail_level);
-    data = *((unsigned char**) data);
+    data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));
     num_vertex = *((unsigned short*) data);  data+=4;
     num_joint = *((unsigned short*) data);  data+=2;
     num_bone =  *((unsigned short*) data);  data+=2;
@@ -2788,7 +2788,7 @@ unsigned short global_num_bone = 0;    // Yicky thing for helping models in scri
 unsigned char* global_bone_data = NULL;   // Yicky thing for helping models in scripts
 float eye_quad_xy[4][2] = { {0.0f, 0.0f}, {0.0f, 0.5f}, {0.5f, 0.0f}, {0.5f, 0.5f} };
 unsigned char eye_frame_quad[32] = {0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 2, 2, 2, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
-void render_rdy(unsigned char* data, unsigned short frame, unsigned char mode, unsigned char** texture_file_data_block, unsigned char main_alpha, unsigned char* bone_frame_data, unsigned char petrify, unsigned char eye_frame)
+void render_rdy(unsigned char* data, unsigned short frame, unsigned char mode, unsigned int* texture_file_data_block, unsigned char main_alpha, unsigned char* bone_frame_data, unsigned char petrify, unsigned char eye_frame)
 {
     // <ZZ> This function draws an RDY object model.  If bone_frame_data is non-NULL, it is used
     //      to generate vertex locations using render_bone_frame...  Should skip first 11 bytes
@@ -2900,15 +2900,15 @@ void render_rdy(unsigned char* data, unsigned short frame, unsigned char mode, u
 
 
     // Go to the current base model
-    frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)));
+    frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)))));
     base_model = *(frame_data + 2);
 
     data = data + (base_model*20) + (num_base_model*20*detail_level);
-    base_model_data = *((unsigned char**) data);  data+=4;
-    tex_vertex_data = *((unsigned char**) data);  data+=4;
-    texture_data = *((unsigned char**) data);  data+=4;
-    joint_data = *((unsigned char**) data);  data+=4;
-    bone_data = *((unsigned char**) data);
+    base_model_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));  data+=4;
+    tex_vertex_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));  data+=4;
+    texture_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));  data+=4;
+    joint_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));  data+=4;
+    bone_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));
 
 
     vertex_data = base_model_data;
@@ -4168,14 +4168,14 @@ if(do_anchor_swap)
                             // DWhite.RGB...
                             display_pick_texture(texture_petrify);
                         }
-                        else if((*texture_file_data_block) == NULL)
+                        else if((*texture_file_data_block) == 0)
                         {
                             // Shouldn't happen...
                             display_pick_texture(0);
                         }
                         else
                         {
-                            if((*((unsigned int*) ((*texture_file_data_block)+2))) == texture_armor)
+                            if((*((unsigned int*) (u32p(*texture_file_data_block)+2))) == texture_armor)
                             {
                                 // Use the stone armor texture...
                                 display_pick_texture(texture_armorst);
@@ -4184,21 +4184,21 @@ if(do_anchor_swap)
                             {
                                 // Use the actual texture...  Okay for things like eyes that don't have
                                 // any color to 'em...
-                                display_pick_texture(*((unsigned int*) ((*texture_file_data_block)+2)));
+                                display_pick_texture(*((unsigned int*) (u32p(*texture_file_data_block)+2)));
                             }
                         }
                     }
                     else
                     {
                         // Use the model's texture...
-                        if((*texture_file_data_block) == NULL)
+                        if((*texture_file_data_block) == 0)
                         {
                             // Shouldn't happen...
                             display_pick_texture(0);
                         }
                         else
                         {
-                            display_pick_texture(*((unsigned int*) ((*texture_file_data_block)+2)));
+                            display_pick_texture(*((unsigned int*) (u32p(*texture_file_data_block)+2)));
                         }
                     }
 
@@ -4822,11 +4822,11 @@ void render_rdy_character_shadow(unsigned char* data, unsigned char* character_d
     data+=(MAX_DDD_SHADOW_TEXTURE);
 
     // Go to the current base model
-    frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)));
+    frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)))));
     base_model = *(frame_data + 2);
     detail_level = 0;
     data = data + (base_model*20) + (num_base_model*20*detail_level);
-    base_model_data = *((unsigned char**) data);
+    base_model_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));
 
     base_model_data+=4;
     num_joint = *((unsigned short*) base_model_data); base_model_data+=2;
@@ -4911,11 +4911,11 @@ void render_rdy_shadow(unsigned char* data, unsigned short frame, float x, float
     data+=(MAX_DDD_SHADOW_TEXTURE);
 
     // Go to the current base model
-    frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)));
+    frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)))));
     base_model = *(frame_data + 2);
     detail_level = 0;
     data = data + (base_model*20) + (num_base_model*20*detail_level);
-    base_model_data = *((unsigned char**) data);
+    base_model_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));
 
     base_model_data+=4;
     num_joint = *((unsigned short*) base_model_data); base_model_data+=2;
@@ -5188,12 +5188,12 @@ unsigned char render_insert_triangle(unsigned char* data, unsigned short frame, 
 
 
     // Go to the current base model
-    frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)));
+    frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)))));
     base_model = *(frame_data + 2);
     detail_level = 0;
     data = data + (base_model*20) + (num_base_model*20*detail_level);
     data+=8;
-    texture_data = *((unsigned char**) data);  data+=4;
+    texture_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));  data+=4;
 
 
 
@@ -5345,16 +5345,16 @@ unsigned char render_insert_triangle(unsigned char* data, unsigned short frame, 
     if(amount_added != 0)
     {
         // Update all base model pointers at start of file
-        *((unsigned char**) data) += amount_added;  data+=4;
-        *((unsigned char**) data) += amount_added;  data+=4;
+        ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_added;  data+=4;
+        ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_added;  data+=4;
         base_model++;
         while(base_model < num_base_model)
         {
-            *((unsigned char**) data) += amount_added;  data+=4;
-            *((unsigned char**) data) += amount_added;  data+=4;
-            *((unsigned char**) data) += amount_added;  data+=4;
-            *((unsigned char**) data) += amount_added;  data+=4;
-            *((unsigned char**) data) += amount_added;  data+=4;
+            ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_added;  data+=4;
+            ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_added;  data+=4;
+            ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_added;  data+=4;
+            ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_added;  data+=4;
+            ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_added;  data+=4;
             base_model++;
         }
 
@@ -5364,7 +5364,7 @@ unsigned char render_insert_triangle(unsigned char* data, unsigned short frame, 
         {
             repeat(i, num_bone_frame)
             {
-                *((unsigned char**) data) += amount_added;  data+=4;
+                ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_added;  data+=4;
             }
         }
         return TRUE;
@@ -5411,12 +5411,12 @@ unsigned char render_insert_vertex(unsigned char* data, unsigned short frame, fl
 
 
     // Go to the current base model
-    frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)));
+    frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)))));
     base_model = *(frame_data + 2);
     detail_level = 0;
     data = data + (base_model*20) + (num_base_model*20*detail_level);
-    base_model_data = *((unsigned char**) data);  data+=4;
-    bone_data =  *((unsigned char**) (data+12));
+    base_model_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));  data+=4;
+    bone_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+12))));
 
     num_vertex = *((unsigned short*) base_model_data); base_model_data+=2;
     num_tex_vertex = *((unsigned short*) base_model_data); base_model_data+=2;
@@ -5447,18 +5447,18 @@ unsigned char render_insert_vertex(unsigned char* data, unsigned short frame, fl
 
 
             // Update all base model pointers at start of file
-            *((unsigned char**) data) += 64;  data+=4;
-            *((unsigned char**) data) += 64;  data+=4;
-            *((unsigned char**) data) += 64;  data+=4;
-            *((unsigned char**) data) += 64;  data+=4;
+            ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += 64;  data+=4;
+            ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += 64;  data+=4;
+            ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += 64;  data+=4;
+            ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += 64;  data+=4;
             base_model++;
             while(base_model < num_base_model)
             {
-                *((unsigned char**) data) += 64;  data+=4;
-                *((unsigned char**) data) += 64;  data+=4;
-                *((unsigned char**) data) += 64;  data+=4;
-                *((unsigned char**) data) += 64;  data+=4;
-                *((unsigned char**) data) += 64;  data+=4;
+                ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += 64;  data+=4;
+                ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += 64;  data+=4;
+                ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += 64;  data+=4;
+                ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += 64;  data+=4;
+                ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += 64;  data+=4;
                 base_model++;
             }
 
@@ -5468,7 +5468,7 @@ unsigned char render_insert_vertex(unsigned char* data, unsigned short frame, fl
             {
                 repeat(i, num_bone_frame)
                 {
-                    *((unsigned char**) data) += 64;  data+=4;
+                    ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += 64;  data+=4;
                 }
             }
 
@@ -5569,18 +5569,18 @@ unsigned char render_insert_vertex(unsigned char* data, unsigned short frame, fl
 
 
                 // Update all base model pointers at start of file
-                *((unsigned char**) data) -= 64;  data+=4;
-                *((unsigned char**) data) -= 64;  data+=4;
-                *((unsigned char**) data) -= amount_removed;  data+=4;
-                *((unsigned char**) data) -= amount_removed;  data+=4;
+                ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) -= 64;  data+=4;
+                ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) -= 64;  data+=4;
+                ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) -= amount_removed;  data+=4;
+                ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) -= amount_removed;  data+=4;
                 base_model++;
                 while(base_model < num_base_model)
                 {
-                    *((unsigned char**) data) -= amount_removed;  data+=4;
-                    *((unsigned char**) data) -= amount_removed;  data+=4;
-                    *((unsigned char**) data) -= amount_removed;  data+=4;
-                    *((unsigned char**) data) -= amount_removed;  data+=4;
-                    *((unsigned char**) data) -= amount_removed;  data+=4;
+                    ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) -= amount_removed;  data+=4;
+                    ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) -= amount_removed;  data+=4;
+                    ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) -= amount_removed;  data+=4;
+                    ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) -= amount_removed;  data+=4;
+                    ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) -= amount_removed;  data+=4;
                     base_model++;
                 }
 
@@ -5590,7 +5590,7 @@ unsigned char render_insert_vertex(unsigned char* data, unsigned short frame, fl
                 {
                     repeat(i, num_bone_frame)
                     {
-                        *((unsigned char**) data) -= amount_removed;  data+=4;
+                        ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) -= amount_removed;  data+=4;
                     }
                 }
                 return TRUE;
@@ -5655,13 +5655,13 @@ void render_copy_selected(unsigned char* data, unsigned short frame)
 
 
     // Go to the current base model
-    frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)));
+    frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)))));
     base_model = *(frame_data + 2);
     data = data + (base_model*20);
-    base_model_data = *((unsigned char**) data);
+    base_model_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));
     num_vertex = *((unsigned short*) (base_model_data));
-    tex_vertex_data = *((float**) (data+4));
-    texture_data = *((unsigned char**) (data+8));
+    tex_vertex_data = ((float*) u32_to_ptr(*((unsigned int*) (data+4))));
+    texture_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+8))));
 
 
     // Save the selected vertex coordinates
@@ -5767,11 +5767,11 @@ void render_paste_selected(unsigned char* data, unsigned short frame, unsigned c
     num_base_model = *data;  data+=3;
     data+=(ACTION_MAX<<1);
     data+=(MAX_DDD_SHADOW_TEXTURE);
-    frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)));
+    frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)))));
     base_model = *(frame_data + 2);
     data = data + (base_model*20);
-    base_model_data = *((unsigned char**) data);
-    tex_vertex_data = *((float**) (data+4));
+    base_model_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));
+    tex_vertex_data = ((float*) u32_to_ptr(*((unsigned int*) (data+4))));
     first_vertex = *((unsigned short*) (base_model_data));
     first_tex_vertex = *((unsigned short*) (base_model_data+2));
     base_model_data+=8;
@@ -5844,11 +5844,11 @@ void render_fill_temp_character_bone_number(unsigned char* data)
 
     // Go to the current base model
     frame = 0;
-    frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)));
+    frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)))));
     base_model = *(frame_data + 2);
     data = data + (base_model*20);
-    base_model_data = *((unsigned char**) data);  data+=16;
-    bone_data = *((unsigned char**) data);
+    base_model_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));  data+=16;
+    bone_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));
     base_model_data+=6;
     num_bone = *((unsigned short*) base_model_data);
 
@@ -5897,11 +5897,11 @@ unsigned char render_bone_id(unsigned char* data, unsigned short frame, unsigned
 
     // Go to the current base model
     frame_data_start = data+(num_base_model*20*DETAIL_LEVEL_MAX);
-    frame_data = *((unsigned char**) (frame_data_start+(frame<<2)));
+    frame_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) (frame_data_start+(frame<<2)))));
     base_model = *(frame_data + 2);
     data = data + (base_model*20);
-    base_model_data = *((unsigned char**) data);  data+=16;
-    bone_data =  *((unsigned char**) (data));
+    base_model_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));  data+=16;
+    bone_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data))));
 
     base_model_data+=6;
     num_bone = *((unsigned short*) base_model_data);
@@ -5971,13 +5971,13 @@ unsigned char render_insert_bone(unsigned char* data, unsigned short frame, unsi
 
     // Go to the current base model
     frame_data_start = data+(num_base_model*20*DETAIL_LEVEL_MAX);
-    frame_data = *((unsigned char**) (frame_data_start+(frame<<2)));
+    frame_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) (frame_data_start+(frame<<2)))));
     base_model = *(frame_data + 2);
     detail_level = 0;
     data = data + (base_model*20) + (num_base_model*20*detail_level);
-    base_model_data = *((unsigned char**) data);  data+=4;
-    joint_data =  *((unsigned char**) (data+8));
-    bone_data =  *((unsigned char**) (data+12));
+    base_model_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));  data+=4;
+    joint_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+8))));
+    bone_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+12))));
 
     num_vertex = *((unsigned short*) base_model_data); base_model_data+=2;
     num_tex_vertex = *((unsigned short*) base_model_data); base_model_data+=2;
@@ -5995,7 +5995,7 @@ unsigned char render_insert_bone(unsigned char* data, unsigned short frame, unsi
         // Go through all frame data looking for matching base models to add bone normals...
         repeat(i, num_bone_frame)
         {
-            frame_data = *((unsigned char**) (frame_data_start+(i<<2)));
+            frame_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) (frame_data_start+(i<<2)))));
             j = *(frame_data+2);  // Base model for this frame...
             if(j == base_model)
             {
@@ -6017,7 +6017,7 @@ unsigned char render_insert_bone(unsigned char* data, unsigned short frame, unsi
                     j = i+1;
                     while(j < num_bone_frame)
                     {
-                        *((unsigned char**) (frame_data_start+(j<<2))) += 24;
+                        *((unsigned int*) (frame_data_start+(j<<2))) += 24;
                         j++;
                     }
                 }
@@ -6098,7 +6098,7 @@ log_message("INFO:     Cannot remove bone %d", i);
         // Go through all frame data looking for matching base models to remove bone normals...  Do backwards...
         repeat(i, num_bone_frame)
         {
-            frame_data = *((unsigned char**) (frame_data_start+(i<<2)));
+            frame_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) (frame_data_start+(i<<2)))));
             j = *(frame_data+2);  // Base model for this frame...
             if(j == base_model)
             {
@@ -6126,7 +6126,7 @@ log_message("INFO:     Cannot remove bone %d", i);
                 j = i+1;
                 while(j < num_bone_frame)
                 {
-                    *((unsigned char**) (frame_data_start+(j<<2))) += amount_to_add;
+                    *((unsigned int*) (frame_data_start+(j<<2))) += amount_to_add;
                     j++;
                 }
             }
@@ -6201,11 +6201,11 @@ repeat(j, num_bone)
         base_model++;
         while(base_model < num_base_model)
         {
-            *((unsigned char**) data) += amount_to_add;  data+=4;
-            *((unsigned char**) data) += amount_to_add;  data+=4;
-            *((unsigned char**) data) += amount_to_add;  data+=4;
-            *((unsigned char**) data) += amount_to_add;  data+=4;
-            *((unsigned char**) data) += amount_to_add;  data+=4;
+            ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_to_add;  data+=4;
+            ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_to_add;  data+=4;
+            ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_to_add;  data+=4;
+            ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_to_add;  data+=4;
+            ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_to_add;  data+=4;
             base_model++;
         }
 
@@ -6213,7 +6213,7 @@ repeat(j, num_bone)
         // Update bone frame pointers...
         repeat(i, num_bone_frame)
         {
-            *((unsigned char**) data) += amount_to_add;  data+=4;
+            ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_to_add;  data+=4;
         }
 
 
@@ -6292,13 +6292,13 @@ log_message("INFO:   ");
 
     // Go to the current base model
     frame_data_start = data+(num_base_model*20*DETAIL_LEVEL_MAX);
-    frame_data = *((unsigned char**) (frame_data_start+(frame<<2)));
+    frame_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) (frame_data_start+(frame<<2)))));
     base_model = *(frame_data + 2);
     detail_level = 0;
     data = data + (base_model*20) + (num_base_model*20*detail_level);
-    base_model_data = *((unsigned char**) data);  data+=4;
-    joint_data =  *((unsigned char**) (data+8));
-    bone_data =  *((unsigned char**) (data+12));
+    base_model_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));  data+=4;
+    joint_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+8))));
+    bone_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+12))));
 
     num_vertex = *((unsigned short*) base_model_data); base_model_data+=2;
     num_tex_vertex = *((unsigned short*) base_model_data); base_model_data+=2;
@@ -6309,7 +6309,7 @@ log_message("INFO:   ");
         // Insert a joint...  Go through all frame data looking for matching base models to add joint position...
         repeat(i, num_bone_frame)
         {
-            frame_data = *((unsigned char**) (frame_data_start+(i<<2)));
+            frame_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) (frame_data_start+(i<<2)))));
             j = *(frame_data+2);  // Base model for this frame...
             if(j == base_model)
             {
@@ -6328,7 +6328,7 @@ log_message("INFO:   ");
                     j = i+1;
                     while(j < num_bone_frame)
                     {
-                        *((unsigned char**) (frame_data_start+(j<<2))) += 12;
+                        *((unsigned int*) (frame_data_start+(j<<2))) += 12;
                         j++;
                     }
                 }
@@ -6350,15 +6350,15 @@ log_message("INFO:   ");
 
             // Update all base model pointers at start of file
             data+=12;
-            *((unsigned char**) data) += 4;  data+=4;
+            ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += 4;  data+=4;
             base_model++;
             while(base_model < num_base_model)
             {
-                *((unsigned char**) data) += 4;  data+=4;
-                *((unsigned char**) data) += 4;  data+=4;
-                *((unsigned char**) data) += 4;  data+=4;
-                *((unsigned char**) data) += 4;  data+=4;
-                *((unsigned char**) data) += 4;  data+=4;
+                ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += 4;  data+=4;
+                ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += 4;  data+=4;
+                ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += 4;  data+=4;
+                ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += 4;  data+=4;
+                ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += 4;  data+=4;
                 base_model++;
             }
 
@@ -6366,7 +6366,7 @@ log_message("INFO:   ");
             // Update bone frame pointers...
             repeat(i, num_bone_frame)
             {
-                *((unsigned char**) data) += 4;  data+=4;
+                ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += 4;  data+=4;
             }
 log_message("INFO:   Done with insert_joint");
             return TRUE;
@@ -6386,7 +6386,7 @@ log_message("INFO:   Deleting joint %d", joint_to_remove);
                 // Delete joint coordinates in every frame of animation
                 repeat(i, num_bone_frame)
                 {
-                    frame_data = *((unsigned char**) (frame_data_start+(i<<2)));
+                    frame_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) (frame_data_start+(i<<2)))));
                     j = *(frame_data+2);  // Base model for this frame...
                     if(j == base_model)
                     {
@@ -6399,7 +6399,7 @@ log_message("INFO:   Deleting joint %d", joint_to_remove);
                             j = i+1;
                             while(j < num_bone_frame)
                             {
-                                *((unsigned char**) (frame_data_start+(j<<2))) -= 12;
+                                *((unsigned int*) (frame_data_start+(j<<2))) -= 12;
                                 j++;
                             }
                         }
@@ -6417,15 +6417,15 @@ log_message("INFO:   Deleting joint %d", joint_to_remove);
 
                     // Update all base model pointers at start of file
                     data+=12;
-                    *((unsigned char**) data) -= 4;  data+=4;
+                    ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) -= 4;  data+=4;
                     base_model++;
                     while(base_model < num_base_model)
                     {
-                        *((unsigned char**) data) -= 4;  data+=4;
-                        *((unsigned char**) data) -= 4;  data+=4;
-                        *((unsigned char**) data) -= 4;  data+=4;
-                        *((unsigned char**) data) -= 4;  data+=4;
-                        *((unsigned char**) data) -= 4;  data+=4;
+                        ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) -= 4;  data+=4;
+                        ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) -= 4;  data+=4;
+                        ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) -= 4;  data+=4;
+                        ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) -= 4;  data+=4;
+                        ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) -= 4;  data+=4;
                         base_model++;
                     }
 
@@ -6433,7 +6433,7 @@ log_message("INFO:   Deleting joint %d", joint_to_remove);
                     // Update bone frame pointers...
                     repeat(i, num_bone_frame)
                     {
-                        *((unsigned char**) data) -= 4;  data+=4;
+                        ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) -= 4;  data+=4;
                     }
 
 
@@ -6492,7 +6492,7 @@ void scale_all_joints_and_vertices(unsigned char* data, float scale)
     {
         detail_level = 0;
         base_data = data + (base_model*20) + (num_base_model*20*detail_level);
-        base_data = *((unsigned char**) base_data);
+        base_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) base_data)));
         num_vertex = *((unsigned short*) base_data);  base_data+=6;
         num_bone = *((unsigned short*) base_data);  base_data+=2;
 
@@ -6509,7 +6509,7 @@ void scale_all_joints_and_vertices(unsigned char* data, float scale)
 
 
         base_data = data + (base_model*20) + 16 + (num_base_model*20*detail_level);
-        base_data = *((unsigned char**) base_data);  base_data+=5;
+        base_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) base_data)));  base_data+=5;
         repeat(i, num_bone)
         {
             temp = *((float*) base_data);
@@ -6524,14 +6524,14 @@ void scale_all_joints_and_vertices(unsigned char* data, float scale)
     frame = 0;
     repeat(frame, num_bone_frame)
     {
-        frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)));
+        frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)))));
 
 
         // Find number of bones and joints for bone frame...
         base_model = *(frame_data + 2);
         detail_level = 0;
         base_data = data + (base_model*20) + (num_base_model*20*detail_level);
-        base_data = *((unsigned char**) base_data);  base_data+=4;
+        base_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) base_data)));  base_data+=4;
         num_joint = *((unsigned short*) base_data);  base_data+=2;
         num_bone = *((unsigned short*) base_data);
 
@@ -6726,16 +6726,16 @@ float z;
     if(frame >= num_bone_frame) return;
     data+=(ACTION_MAX<<1);
     data+=(MAX_DDD_SHADOW_TEXTURE);
-    frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)));
-    last_frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(last_frame<<2)));
-    next_frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(next_frame<<2)));
+    frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)))));
+    last_frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(last_frame<<2)))));
+    next_frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(next_frame<<2)))));
 
 
     // Find number of bones and joints for bone frame...
     base_model = *(frame_data + 2);
     detail_level = 0;
     data = data + (base_model*20) + (num_base_model*20*detail_level);
-    data = *((unsigned char**) data);  data+=4;
+    data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));  data+=4;
     num_joint = *((unsigned short*) data);  data+=2;
     num_bone = *((unsigned short*) data);
 
@@ -6849,12 +6849,12 @@ void break_anim_selected_vertices(unsigned char* data, unsigned short frame)
         if(frame >= num_bone_frame) return;
         data+=(ACTION_MAX<<1);
         data+=(MAX_DDD_SHADOW_TEXTURE);
-        frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)));
+        frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)))));
         base_model = *(frame_data + 2);
         detail_level = 0;
         data = data + (base_model*20) + (num_base_model*20*detail_level);
         data+=8;
-        texture_data = *((unsigned char**) data);  data+=4;
+        texture_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));  data+=4;
         repeat(i, MAX_DDD_TEXTURE)
         {
             texture_mode = *texture_data;  texture_data++;
@@ -6924,12 +6924,12 @@ void break_anim_selected_vertices(unsigned char* data, unsigned short frame)
             if(frame >= num_bone_frame) return;
             data+=(ACTION_MAX<<1);
             data+=(MAX_DDD_SHADOW_TEXTURE);
-            frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)));
+            frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)))));
             base_model = *(frame_data + 2);
             detail_level = 0;
             data = data + (base_model*20) + (num_base_model*20*detail_level);
             data+=8;
-            texture_data = *((unsigned char**) data);  data+=4;
+            texture_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));  data+=4;
             repeat(i, MAX_DDD_TEXTURE)
             {
                 texture_mode = *texture_data;  texture_data++;
@@ -7129,11 +7129,11 @@ void flip_selected_vertices(unsigned char* data, unsigned short frame, unsigned 
 
 
     // Go to the current base model
-    frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)));
+    frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)))));
     base_model = *(frame_data + 2);
     detail_level = 0;
     data = data + (base_model*20) + (num_base_model*20*detail_level);
-    texture_data = *((unsigned char**) (data+8));
+    texture_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+8))));
 
 
     // Go through each triangle...
@@ -7209,16 +7209,16 @@ unsigned char* get_start_of_triangles(unsigned char* data, unsigned short frame,
 
 
     // Go to the current base model
-    frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)));
+    frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)))));
     base_model = *(frame_data + 2);
     detail_level = 0;
     data = data + (base_model*20) + (num_base_model*20*detail_level);
 
-    texture_data = *((unsigned char**) (data));
+    texture_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) (data))));
     num_joint = *((unsigned short*) (texture_data+4));
     num_bone = *((unsigned short*) (texture_data+6));
 
-    texture_data = *((unsigned char**) (data+8));
+    texture_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+8))));
 
 
     // Go through each triangle...
@@ -7596,8 +7596,8 @@ unsigned short render_change_frame_base_model(unsigned char* data, unsigned shor
     unsigned char num_detail_level;
     unsigned char num_base_model;
     unsigned short num_bone_frame;
-    unsigned char** frame_data_start;
-    unsigned char** base_model_data_start;
+    unsigned int* frame_data_start;
+    unsigned int* base_model_data_start;
     unsigned char* base_model_data;
     unsigned char* start_data;
     unsigned char* frame_data;
@@ -7621,12 +7621,12 @@ unsigned short render_change_frame_base_model(unsigned char* data, unsigned shor
     data+=(ACTION_MAX<<1);
     data+=(MAX_DDD_SHADOW_TEXTURE);
 
-    base_model_data_start = (unsigned char**) data;
-    frame_data_start =  (unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX));
+    base_model_data_start = (unsigned int*) data;
+    frame_data_start =  (unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX));
     if(new_base_model == 65535)
     {
         // Return the base model for the specified frame...
-        frame_data = frame_data_start[frame];
+        frame_data = u32p(frame_data_start[frame]);
         return frame_data[2];
     }
     if(new_base_model >= num_base_model) return FALSE;
@@ -7637,7 +7637,7 @@ unsigned short render_change_frame_base_model(unsigned char* data, unsigned shor
     j = num_bone_frame;
     repeat(i, num_bone_frame)
     {
-        frame_data = frame_data_start[i];
+        frame_data = u32p(frame_data_start[i]);
         if(frame_data[2] == new_base_model)
         {
             j = i;
@@ -7649,9 +7649,9 @@ unsigned short render_change_frame_base_model(unsigned char* data, unsigned shor
 
 
     // Determine the size of the current frame...
-    frame_data = frame_data_start[frame];
+    frame_data = u32p(frame_data_start[frame]);
     base_model = frame_data[2];
-    base_model_data = base_model_data_start[base_model*5];
+    base_model_data = u32p(base_model_data_start[base_model*5]);
     num_joint = *((unsigned short*) (base_model_data+4));
     num_bone = *((unsigned short*) (base_model_data+6));
     size = 11 + (24*num_bone) + (12*num_joint);
@@ -7669,9 +7669,9 @@ unsigned short render_change_frame_base_model(unsigned char* data, unsigned shor
 
 
     // Determine the size of the desired base model frame...
-    frame_data = frame_data_start[copy_from_frame];
+    frame_data = u32p(frame_data_start[copy_from_frame]);
     base_model = frame_data[2];
-    base_model_data = base_model_data_start[base_model*5];
+    base_model_data = u32p(base_model_data_start[base_model*5]);
     num_joint = *((unsigned short*) (base_model_data+4));
     num_bone = *((unsigned short*) (base_model_data+6));
     copy_from_size = 11 + (24*num_bone) + (12*num_joint);
@@ -7717,8 +7717,8 @@ unsigned char render_insert_base_model(unsigned char* data, unsigned short frame
     unsigned char num_detail_level;
     unsigned char num_base_model;
     unsigned short num_bone_frame;
-    unsigned char** frame_data_start;
-    unsigned char** base_model_data_start;
+    unsigned int* frame_data_start;
+    unsigned int* base_model_data_start;
     unsigned char* base_model_data;
     unsigned char* bone_data;
     unsigned char* start_data;
@@ -7743,11 +7743,11 @@ unsigned char render_insert_base_model(unsigned char* data, unsigned short frame
     data+=(ACTION_MAX<<1);
     data+=(MAX_DDD_SHADOW_TEXTURE);
 
-    base_model_data_start = (unsigned char**) data;
-    frame_data_start =  (unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX));
+    base_model_data_start = (unsigned int*) data;
+    frame_data_start =  (unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX));
     if(insert_mode)
     {
-        frame_data = frame_data_start[frame];
+        frame_data = u32p(frame_data_start[frame]);
         base_model = frame_data[2];
     }
     else
@@ -7758,8 +7758,8 @@ unsigned char render_insert_base_model(unsigned char* data, unsigned short frame
     detail_level = 0;
     base_model_data = data + (base_model*20) + (num_base_model*20*detail_level);
     data = base_model_data;
-    bone_data = *((unsigned char**) (base_model_data+16));
-    base_model_data = *((unsigned char**) (base_model_data));
+    bone_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) (base_model_data+16))));
+    base_model_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) (base_model_data))));
     num_bone = *((unsigned short*) (base_model_data+6));
     size = ((unsigned int) bone_data) - ((unsigned int) base_model_data);
     size += num_bone*9;
@@ -7808,7 +7808,7 @@ unsigned char render_insert_base_model(unsigned char* data, unsigned short frame
             repeat(i, num_bone_frame)
             {
                 frame_data_start[i] += size + 20;
-                frame_data = frame_data_start[i];
+                frame_data = u32p(frame_data_start[i]);
                 if(frame_data[2] > base_model)
                 {
                     frame_data[2]++;
@@ -7817,7 +7817,7 @@ unsigned char render_insert_base_model(unsigned char* data, unsigned short frame
 
 
             // Now change the base model of the current frame to be the new base model...
-            frame_data = frame_data_start[frame];
+            frame_data = u32p(frame_data_start[frame]);
             frame_data[2]++;
             return TRUE;
         }
@@ -7827,7 +7827,7 @@ unsigned char render_insert_base_model(unsigned char* data, unsigned short frame
         // Make sure the base model isn't being used
         repeat(i, num_bone_frame)
         {
-            frame_data = frame_data_start[i];
+            frame_data = u32p(frame_data_start[i]);
             if(frame_data[2] == base_model)
             {
                 return FALSE;
@@ -7873,7 +7873,7 @@ unsigned char render_insert_base_model(unsigned char* data, unsigned short frame
             repeat(i, num_bone_frame)
             {
                 frame_data_start[i] -= size + 20;
-                frame_data = frame_data_start[i];
+                frame_data = u32p(frame_data_start[i]);
                 if(frame_data[2] > base_model)
                 {
                     frame_data[2]--;
@@ -7908,7 +7908,7 @@ unsigned char* get_start_of_frame(unsigned char* data, unsigned short frame)
 
     // Go to the current base model
     frame_data = data+(num_base_model*20*DETAIL_LEVEL_MAX);
-    frame_data = *((unsigned char**) (frame_data+(frame<<2)));
+    frame_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) (frame_data+(frame<<2)))));
     return frame_data;
 }
 
@@ -7949,7 +7949,7 @@ unsigned short get_number_of_bones(unsigned char* data)
 
 
     // Go to base model 0
-    data = (*((unsigned char**) data)) + 6;
+    data = (((unsigned char*) u32_to_ptr(*((unsigned int*) data)))) + 6;
     return (*((unsigned short*) data));
 }
 
@@ -7975,10 +7975,10 @@ unsigned char* get_start_of_frame_shadows(unsigned char* data, unsigned short fr
 
     // Go to the current base model
     frame_data = data+(num_base_model*20*DETAIL_LEVEL_MAX);
-    frame_data = *((unsigned char**) (frame_data+(frame<<2)));
+    frame_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) (frame_data+(frame<<2)))));
     base_model = frame_data[2];
     data = data + (base_model*20);
-    data = *((unsigned char**) data);  data+=4;
+    data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));  data+=4;
     num_joint = *((unsigned short*) data); data+=2;
     num_bone = *((unsigned short*) data);
     frame_data += 11 + (24*num_bone) + (12*num_joint);
@@ -8022,11 +8022,11 @@ unsigned char render_insert_frame(unsigned char* data, unsigned short frame, uns
 
     // Go to the current base model
     frame_data_start = data+(num_base_model*20*DETAIL_LEVEL_MAX);
-    frame_data = *((unsigned char**) (frame_data_start+(frame<<2)));
+    frame_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) (frame_data_start+(frame<<2)))));
     base_model = *(frame_data + 2);
     detail_level = 0;
     data = data + (base_model*20) + (num_base_model*20*detail_level);
-    base_model_data = *((unsigned char**) data);  data+=4;
+    base_model_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));  data+=4;
     base_model_data+=4;
     num_joint = *((unsigned short*) base_model_data); base_model_data+=2;
     num_bone = *((unsigned short*) base_model_data); base_model_data+=2;
@@ -8068,13 +8068,13 @@ log_message("INFO:     Num_bone_frame updated");
             if(sdf_insert_data(frame_data, NULL, 4))
             {
 log_message("INFO:     Added bone frame pointer for frame %d", frame);
-                *((unsigned char**) frame_data) = new_frame_data;
+                *((unsigned int*) frame_data) = ptr_to_u32(new_frame_data);
                 frame_data+=4;
                 frame++;
                 while(frame < num_bone_frame)
                 {
 log_message("INFO:     Pushed back pointer for frame %d by size", frame);
-                    *((unsigned char**) frame_data) += size;  frame_data+=4;
+                    ((unsigned char*) u32_to_ptr(*((unsigned int*) frame_data))) += size;  frame_data+=4;
                     frame++;
                 }
 
@@ -8088,11 +8088,11 @@ log_message("INFO:     Pushed back pointer for frame %d by size", frame);
                     repeat(j, num_base_model)
                     {
 log_message("INFO:     Pushed base %d, Detail %d, back by 4", j, i);
-                        *((unsigned char**) base_model_data) += 4;  base_model_data+=4;
-                        *((unsigned char**) base_model_data) += 4;  base_model_data+=4;
-                        *((unsigned char**) base_model_data) += 4;  base_model_data+=4;
-                        *((unsigned char**) base_model_data) += 4;  base_model_data+=4;
-                        *((unsigned char**) base_model_data) += 4;  base_model_data+=4;
+                        ((unsigned char*) u32_to_ptr(*((unsigned int*) base_model_data))) += 4;  base_model_data+=4;
+                        ((unsigned char*) u32_to_ptr(*((unsigned int*) base_model_data))) += 4;  base_model_data+=4;
+                        ((unsigned char*) u32_to_ptr(*((unsigned int*) base_model_data))) += 4;  base_model_data+=4;
+                        ((unsigned char*) u32_to_ptr(*((unsigned int*) base_model_data))) += 4;  base_model_data+=4;
+                        ((unsigned char*) u32_to_ptr(*((unsigned int*) base_model_data))) += 4;  base_model_data+=4;
                     }
                 }
 
@@ -8103,7 +8103,7 @@ log_message("INFO:     Pushed base %d, Detail %d, back by 4", j, i);
                 repeat(frame, num_bone_frame)
                 {
 log_message("INFO:     Pushed back frame %d by 4", frame);
-                    *((unsigned char**) frame_data) += 4;  frame_data+=4;
+                    ((unsigned char*) u32_to_ptr(*((unsigned int*) frame_data))) += 4;  frame_data+=4;
                 }
 
 
@@ -8130,7 +8130,7 @@ log_message("INFO:     Pushed back frame %d by 4", frame);
             {
                 while(frame < num_bone_frame)
                 {
-                    *((unsigned char**) frame_data) -= size;  frame_data+=4;
+                    ((unsigned char*) u32_to_ptr(*((unsigned int*) frame_data))) -= size;  frame_data+=4;
                     frame++;
                 }
 
@@ -8143,11 +8143,11 @@ log_message("INFO:     Pushed back frame %d by 4", frame);
                 {
                     repeat(j, num_base_model)
                     {
-                        *((unsigned char**) base_model_data) -= 4;  base_model_data+=4;
-                        *((unsigned char**) base_model_data) -= 4;  base_model_data+=4;
-                        *((unsigned char**) base_model_data) -= 4;  base_model_data+=4;
-                        *((unsigned char**) base_model_data) -= 4;  base_model_data+=4;
-                        *((unsigned char**) base_model_data) -= 4;  base_model_data+=4;
+                        ((unsigned char*) u32_to_ptr(*((unsigned int*) base_model_data))) -= 4;  base_model_data+=4;
+                        ((unsigned char*) u32_to_ptr(*((unsigned int*) base_model_data))) -= 4;  base_model_data+=4;
+                        ((unsigned char*) u32_to_ptr(*((unsigned int*) base_model_data))) -= 4;  base_model_data+=4;
+                        ((unsigned char*) u32_to_ptr(*((unsigned int*) base_model_data))) -= 4;  base_model_data+=4;
+                        ((unsigned char*) u32_to_ptr(*((unsigned int*) base_model_data))) -= 4;  base_model_data+=4;
                     }
                 }
 
@@ -8157,7 +8157,7 @@ log_message("INFO:     Pushed back frame %d by 4", frame);
                 frame_data = frame_data_start;
                 repeat(frame, num_bone_frame)
                 {
-                    *((unsigned char**) frame_data) -= 4;  frame_data+=4;
+                    ((unsigned char*) u32_to_ptr(*((unsigned int*) frame_data))) -= 4;  frame_data+=4;
                 }
 
 
@@ -8190,10 +8190,10 @@ unsigned char* render_get_set_external_linkage(unsigned char* data, unsigned cha
     unsigned short num_bone_frame, num_bone, num_joint;
     unsigned short link_num_bone_frame, link_num_bone, link_num_joint;
     unsigned char* base_model_data;
-    unsigned char** base_model_data_start;
-    unsigned char** frame_data_start;
-    unsigned char** link_base_model_data_start;
-    unsigned char** link_frame_data_start;
+    unsigned int* base_model_data_start;
+    unsigned int* frame_data_start;
+    unsigned int* link_base_model_data_start;
+    unsigned int* link_frame_data_start;
     unsigned char* start_data;
     unsigned short i, j, k;
     unsigned char file_type;
@@ -8212,8 +8212,8 @@ unsigned char* render_get_set_external_linkage(unsigned char* data, unsigned cha
     num_bone_frame = *((unsigned short*) data); data+=2;
     data+=(ACTION_MAX<<1);
     data+=(MAX_DDD_SHADOW_TEXTURE);
-    base_model_data_start = (unsigned char**) data;
-    frame_data_start = (unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX));
+    base_model_data_start = (unsigned int*) data;
+    frame_data_start = (unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX));
 
 
     if(link_data)
@@ -8233,18 +8233,18 @@ unsigned char* render_get_set_external_linkage(unsigned char* data, unsigned cha
             link_num_bone_frame = *((unsigned short*) link_data); link_data+=2;
             link_data+=(ACTION_MAX<<1);
             link_data+=(MAX_DDD_SHADOW_TEXTURE);
-            link_base_model_data_start = (unsigned char**) link_data;
-            link_frame_data_start = (unsigned char**) (link_data+(num_base_model*20*DETAIL_LEVEL_MAX));
+            link_base_model_data_start = (unsigned int*) link_data;
+            link_frame_data_start = (unsigned int*) (link_data+(num_base_model*20*DETAIL_LEVEL_MAX));
 
 
             // Trying to set linkage...  Check to make sure it won't explode everything...
             repeat(i, num_base_model)
             {
                 // Read in number of bones and joints
-                base_model_data = base_model_data_start[i*5];
+                base_model_data = u32p(base_model_data_start[i*5]);
                 num_joint = *((unsigned short*) (base_model_data+4));
                 num_bone = *((unsigned short*) (base_model_data+6));
-                base_model_data = link_base_model_data_start[i*5];
+                base_model_data = u32p(link_base_model_data_start[i*5]);
                 link_num_joint = *((unsigned short*) (base_model_data+4));
                 link_num_bone = *((unsigned short*) (base_model_data+6));
                 if(num_bone > link_num_bone) return NULL;
@@ -8349,10 +8349,10 @@ void render_center_frame(unsigned char* data, unsigned short frame, unsigned cha
 
 
     // Go to the current base model
-    frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)));
+    frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)))));
     base_model = frame_data[2];
     data = data + (base_model*20);
-    base_model_data = *((unsigned char**) data);
+    base_model_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));
     base_model_data+=4;
     num_joint = *((unsigned short*) base_model_data); base_model_data+=2;
     num_bone = *((unsigned short*) base_model_data); base_model_data+=2;
@@ -8436,13 +8436,13 @@ void render_copy_frame(unsigned char* data, unsigned short frame)
 
 
     // Go to the current base model
-    frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)));
-    last_frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(last_frame<<2)));
+    frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)))));
+    last_frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(last_frame<<2)))));
     base_model = frame_data[2];
     if(last_frame_data[2] != base_model) last_frame_data = frame_data;
     if(last_frame_data == frame_data) return;  // Copying to same frame...
     data = data + (base_model*20);
-    base_model_data = *((unsigned char**) data);
+    base_model_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));
     base_model_data+=4;
     num_joint = *((unsigned short*) base_model_data); base_model_data+=2;
     num_bone = *((unsigned short*) base_model_data); base_model_data+=2;
@@ -8581,7 +8581,7 @@ log_message("INFO:   Original centrid at %f, %f", original_centrid_xy[X], origin
         vector_xyz[X] = select_data[vertex][X] - original_centrid_xy[X];
         vector_xyz[Y] = select_data[vertex][Y] - original_centrid_xy[Y];
         original_centrid_distance += vector_length(vector_xyz);
-        original_vertex_angle[vertex] = (unsigned short) (atan2(vector_xyz[Y], vector_xyz[X]) * 65536.0f / (2.0 * PI));
+        original_vertex_angle[vertex] = (unsigned short) (int) (atan2(vector_xyz[Y], vector_xyz[X]) * 65536.0f / (2.0 * PI));
     }
     original_centrid_distance/=select_num;
 log_message("INFO:   Original (frame %d) centrid distance is %f", frame, original_centrid_distance);
@@ -8589,12 +8589,12 @@ log_message("INFO:   Original (frame %d) centrid distance is %f", frame, origina
 
 
     // Find the original base model
-    frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)));
+    frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)))));
     original_base_model = *(frame_data + 2);
 
     // Find and remember the shadow data for the original frame...
     data = data + (original_base_model*20) + (num_base_model*20*detail_level);
-    base_model_data = *((unsigned char**) data);
+    base_model_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));
     num_joint = *((unsigned short*) (base_model_data+4));
     num_bone = *((unsigned short*) (base_model_data+6));
     frame_data = frame_data + (24*num_bone) + (12*num_joint) + 11;
@@ -8630,14 +8630,14 @@ log_message("INFO:   Original (frame %d) centrid distance is %f", frame, origina
     {
         // Go to the current base model
         data = block_start;
-        frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(i<<2)));
+        frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(i<<2)))));
         base_model = *(frame_data + 2);
         if(frame_data[0] > 0 && i != frame && base_model == original_base_model)
         {
             // Generate the vertex coordinates for this frame...
             data = data + (base_model*20) + (num_base_model*20*detail_level);
-            base_model_data = *((unsigned char**) data);  data+=16;
-            bone_data = *((unsigned char**) data);
+            base_model_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));  data+=16;
+            bone_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));
             num_vertex = *((unsigned short*) base_model_data);
             num_joint = *((unsigned short*) (base_model_data+4));
             num_bone = *((unsigned short*) (base_model_data+6));
@@ -8669,7 +8669,7 @@ log_message("INFO:   Current (frame %d) centrid at %f, %f", i, current_centrid_x
                 vector_xyz[X] = select_data[vertex][X] - current_centrid_xy[X];
                 vector_xyz[Y] = select_data[vertex][Y] - current_centrid_xy[Y];
                 current_centrid_distance += vector_length(vector_xyz);
-                current_vertex_angle = (unsigned short) (atan2(vector_xyz[Y], vector_xyz[X]) * 65536.0f / (2.0 * PI));
+                current_vertex_angle = (unsigned short) (int) (atan2(vector_xyz[Y], vector_xyz[X]) * 65536.0f / (2.0 * PI));
 
                 current_vertex_angle_change = current_vertex_angle - original_vertex_angle[vertex];
                 average_vertex_angle_change -= current_vertex_angle_change;
@@ -8773,9 +8773,9 @@ void render_interpolate(unsigned char* data, unsigned short frame)
 
 
     // Go to the current base model
-    frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)));
-    next_frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(next_frame<<2)));
-    last_frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(last_frame<<2)));
+    frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)))));
+    next_frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(next_frame<<2)))));
+    last_frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(last_frame<<2)))));
     base_model = frame_data[2];
     if(next_frame_data[2] != base_model) next_frame_data = frame_data;
     if(last_frame_data[2] != base_model) last_frame_data = frame_data;
@@ -8791,13 +8791,13 @@ void render_interpolate(unsigned char* data, unsigned short frame)
             if(next_frame > 0)
             {
                 next_frame--;
-                next_frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(next_frame<<2)));
+                next_frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(next_frame<<2)))));
                 if(next_frame_data[2] != base_model) looking = FALSE;
                 if(next_frame_data[0] != frame_data[0]) looking = FALSE;
                 if(looking == FALSE)
                 {
                     next_frame++;
-                    next_frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(next_frame<<2)));
+                    next_frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(next_frame<<2)))));
                 }
             }
             else
@@ -8818,13 +8818,13 @@ void render_interpolate(unsigned char* data, unsigned short frame)
             if(last_frame < (num_bone_frame - 1))
             {
                 last_frame++;
-                last_frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(last_frame<<2)));
+                last_frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(last_frame<<2)))));
                 if(last_frame_data[2] != base_model) looking = FALSE;
                 if(last_frame_data[0] != frame_data[0]) looking = FALSE;
                 if(looking == FALSE)
                 {
                     last_frame--;
-                    last_frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(last_frame<<2)));
+                    last_frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(last_frame<<2)))));
                 }
             }
             else
@@ -8840,7 +8840,7 @@ void render_interpolate(unsigned char* data, unsigned short frame)
 
     if(next_frame_data == last_frame_data) return;
     data = data + (base_model*20);
-    base_model_data = *((unsigned char**) data);
+    base_model_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));
     base_model_data+=4;
     num_joint = *((unsigned short*) base_model_data); base_model_data+=2;
     num_bone = *((unsigned short*) base_model_data); base_model_data+=2;
@@ -8970,12 +8970,12 @@ void render_shadow_reset(unsigned char* data, unsigned short frame)
 
 
     // Go to the current base model
-    frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)));
-    last_frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(last_frame<<2)));
+    frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)))));
+    last_frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(last_frame<<2)))));
     base_model = frame_data[2];
     if(last_frame_data[2] != base_model) return;
     data = data + (base_model*20);
-    base_model_data = *((unsigned char**) data);
+    base_model_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));
     base_model_data+=4;
     num_joint = *((unsigned short*) base_model_data); base_model_data+=2;
     num_bone = *((unsigned short*) base_model_data); base_model_data+=2;

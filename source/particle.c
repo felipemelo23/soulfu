@@ -63,7 +63,7 @@ unsigned char particle_attach_to_character(unsigned short particle, unsigned sho
     // Get information from the character variables...
     if(!main_character_on[character])  return FALSE;
     character_data = main_character_data[character];
-    data = *((unsigned char**) (character_data + 256));
+    data = ((unsigned char*) u32_to_ptr(*((unsigned int*) (character_data + 256))));
     if(data == NULL) return FALSE;
     frame = *((unsigned short*) (character_data + 178));
 
@@ -78,15 +78,15 @@ unsigned char particle_attach_to_character(unsigned short particle, unsigned sho
 
 
     // Go to the current base model
-    frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)));
+    frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)))));
     base_model = *(frame_data + 2);
     data = data + (base_model*20);
-    base_model_data = *((unsigned char**) data);
+    base_model_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));
     num_bone = *((unsigned short*) (base_model_data+6));
 
 
     // Skip to the bone connection info of the base model...
-    bone_data = *((unsigned char**) (data+16));
+    bone_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+16))));
 
 
     // Go to the current frame...
@@ -132,7 +132,7 @@ unsigned char particle_attach_to_character(unsigned short particle, unsigned sho
             repeat(j, 10)
             {
                 // Find out some stuff about our sub-model...
-                data = *((unsigned char**) (character_data + 256 + (j*24)));
+                data = ((unsigned char*) u32_to_ptr(*((unsigned int*) (character_data + 256 + (j*24)))));
                 if(data)
                 {
                     // Start reading the RDY file...
@@ -143,14 +143,14 @@ unsigned char particle_attach_to_character(unsigned short particle, unsigned sho
 
 
                     // Assume base model 0...
-                    base_model_data = *((unsigned char**) data);
+                    base_model_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));
                     num_vertex = *((unsigned short*) base_model_data);
                     num_bone = *((unsigned short*) (base_model_data+6));
 
 
                     // Skip to the bone connection info of the base model...
                     vertex_data = base_model_data+8;
-                    bone_data = *((unsigned char**) (data+16));
+                    bone_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+16))));
 
 
                     // Generate vertex coordinates for this sub-model, based on bone locations...
@@ -278,7 +278,7 @@ unsigned char particle_attach_to_character(unsigned short particle, unsigned sho
 
 
             // Figger' the normal scalars for generating the particle position...
-            bone_data = *((unsigned char**) (data+16));
+            bone_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+16))));
             bone_data += (nearest_bone * 9);
             joint[0] = *((unsigned short*) (bone_data+1));
             joint[1] = *((unsigned short*) (bone_data+3));
@@ -358,7 +358,7 @@ float bad_rotation;
 
 
     // Figure out the texture...
-    texture = *((unsigned char**) (particle_data+44));
+    texture = ((unsigned char*) u32_to_ptr(*((unsigned int*) (particle_data+44))));
     if(texture ==  NULL) return;
     texture+=2;
     display_pick_texture(*((unsigned int*) texture));
@@ -879,7 +879,7 @@ void particle_update_all()
                 bone = particle_data[64];
                 character = (*((unsigned short*) (particle_data+86))) & (MAX_CHARACTER-1);
                 character_data = main_character_data[character];
-                data = *((unsigned char**) (character_data + 256));
+                data = ((unsigned char*) u32_to_ptr(*((unsigned int*) (character_data + 256))));
                 if(main_character_on[character] && data != NULL)
                 {
                     // Get information from the character variables...
@@ -895,17 +895,17 @@ void particle_update_all()
 
 
                     // Go to the current base model
-                    frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)));
+                    frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)))));
                     base_model = *(frame_data + 2);
                     data = data + (base_model*20);
-                    base_model_data = *((unsigned char**) data);
+                    base_model_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));
                     base_model_data+=6;
                     num_bone = *((unsigned short*) base_model_data);
                     if(bone >= num_bone) bone = 0;
 
 
                     // Skip to the bone connection info of the base model...
-                    base_model_data = *((unsigned char**) (data+16));
+                    base_model_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+16))));
                     base_model_data += bone*9;
                     joint[0] = *((unsigned short*) (base_model_data+1));
                     joint[1] = *((unsigned short*) (base_model_data+3));
@@ -1085,7 +1085,7 @@ void particle_update_all()
                                             // Check to see if the door is "blocking" (frame event flags on metal grate door - so it triggers a blocked hit animation...)
                                             frame_event_flags = 0;
                                             frame = *((unsigned short*) (character_data + 178));
-                                            data = (*((unsigned char**) (character_data+256)))+3;
+                                            data = (((unsigned char*) u32_to_ptr(*((unsigned int*) (character_data+256)))))+3;
                                             num_base_model = *data;  data++;
                                             num_bone_frame = *((unsigned short*) data); data+=2;
                                             data+=(ACTION_MAX<<1);
@@ -1093,7 +1093,7 @@ void particle_update_all()
                                             data+=(num_base_model*20*DETAIL_LEVEL_MAX);
                                             if(frame < num_bone_frame)
                                             {
-                                                data =  *((unsigned char**) (data+(frame<<2)));
+                                                data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(frame<<2)))));
                                                 frame_event_flags = *(data+1);
                                                 if(frame_event_flags & FRAME_EVENT_BLOCK)
                                                 {
@@ -1183,7 +1183,7 @@ void particle_update_all()
 //log_message("INFO:     Character frame == %d", frame);
 //log_message("INFO:     Character action == %d", character_data[65]);
 //log_message("INFO:     Character daction == %d", character_data[66]);
-                                    data = (*((unsigned char**) (character_data+256)))+3;
+                                    data = (((unsigned char*) u32_to_ptr(*((unsigned int*) (character_data+256)))))+3;
                                     num_base_model = *data;  data++;
                                     num_bone_frame = *((unsigned short*) data); data+=2;
                                     data+=(ACTION_MAX<<1);
@@ -1191,7 +1191,7 @@ void particle_update_all()
                                     data+=(num_base_model*20*DETAIL_LEVEL_MAX);
                                     if(frame < num_bone_frame)
                                     {
-                                        data =  *((unsigned char**) (data+(frame<<2)));
+                                        data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(frame<<2)))));
                                         frame_event_flags = *(data+1);
                                     }
                                     if((frame_event_flags & FRAME_EVENT_BLOCK) && (*((unsigned short*) (character_data + 42))) == 0)
