@@ -2803,7 +2803,7 @@ signed char src_compilerize(unsigned char* index, unsigned char* filename)
             // Write the index...  Should overwrite headerized RUN file...
 
 
-            sdf_write_unsigned_int(oldindex, (unsigned int) newdata);
+            sdf_write_ptr(oldindex, newdata);
             sdf_write_unsigned_int(oldindex+4, newsize);
             *(oldindex+4) = SDF_FILE_IS_RUN;
             repeat(j, 8) { *(oldindex+8+j) = 0; }
@@ -3273,7 +3273,7 @@ signed char src_headerize(unsigned char* index, unsigned char* filename)
 
 
             // Write the index...
-            sdf_write_unsigned_int(index, (unsigned int) newdata);
+            sdf_write_ptr(index, newdata);
             sdf_write_unsigned_int(index+4, newsize);
             *(index+4) = SDF_FILE_IS_RUN;
             repeat(j, 8) { *(index+8+j) = 0; }

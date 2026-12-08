@@ -1,0 +1,329 @@
+Menu Principal
+Ajustes
+Jogador 
+Atualizando
+Mensagem
+Mapa
+Estatísticas
+Técnicas
+Inventário
+Equipamento
+Livro
+Baú
+Fechadura
+Armadilha
+Jogo Local
+Jogo em Rede
+Controles
+Compre
+Sair
+Salvar alterações
+Continuar
+Voltar
+Comprar
+Vender
+Fechar
+Rede quebrada
+Tela   :
+Cores  :
+Gama   :
+Modo   :
+Janela,Tela cheia
+Som    :
+Música :
+Escala :
+Pequena,Média,Grande,Enorme
+Nota:  Você precisa reiniciar para
+       algumas mudanças funcionarem...
+Veloc. :
+Disposit.:
+Nenhum,Teclado,Joystk 1,Joystk 2,Joystk 3,Joystk 4
+Esquerda:
+Botão 1,Botão 2,Botão 3,Botão 4,Botão 5,Botão 6,Botão 7,Botão 8,Botão 9,Botão 10,Botão 11,Botão 12,Botão 13,Botão 14,Botão 15,Botão 16,Nenhum
+Direita:
+Câmera :
+Falar  :
+Invent.:
+Equip. :
+Lento  :
+Rápido :
+Vida:
+Mana:
+Nível:
+Exp:
+Montaria:
+For:
+Des:
+Int:
+Pontos:
+Força:
+Destreza:
+Inteligência:
+Todos os direitos reservados
+Pochete
+Cabeça
+Pescoço
+Corpo
+Costas
+Pés
+Mãos
+Esquerda
+Direita
+Compaixão:
+Diligência:
+Honra:
+Fé:
+Coragem:
+Companheirismo:
+Insígnia da Compaixão
+Insígnia da Diligência
+Insígnia da Honra
+Insígnia da Fé
+Insígnia da Coragem
+Insígnia do Companheirismo
+Soldado
+Mago
+Curandeiro
+G'nome
+Elfo
+Místico
+D'warf
+Hubbin
+92 Reservado
+93 Reservado
+94 Reservado
+95 Reservado
+96 Reservado
+97 Reservado
+98 Reservado
+99 Reservado
+100 Reservado
+101 Reservado
+102 Reservado
+103 Reservado
+104 Reservado
+105 Reservado
+106 Reservado
+Jive 
+Teclado
+109 GANDALF derrotou JIMBOBO
+110 GANDALF foi derrotado
+111 Gandalf subiu de nível
+112 Gandalf ganhou uma insígnia de virtude
+113 Gandalf se sente mal por fazer isso...
+114 Gandalf gostou demais disso...
+115 Gandalf adormeceu...
+116 Gandalf está confuso
+117 Gandalf está enjoado
+118 Gandalf está cego
+119 Gandalf não consegue lembrar de nada
+120 Gandalf se sente melhor
+121 Gandalf se sente poderoso
+122 Gandalf se sente cansado
+123 Isso não teve um gosto muito bom...
+124 Gandalf ainda está com fome...
+125 Gandalf não está mais com fome...
+126 Gandalf desmaiou!
+127 Gandalf não consegue ler a escrita estranha...
+128 Gandalf completou seu jejum...
+129 Esse item não pôde ser equipado...
+130 Esse item é caro demais...
+131 Esse item não pode ser vendido...
+132 Gandalf não pode comer carne...
+133 A placa diz...
+134 Selado por um bom motivo
+135 Salão dos Mímicos
+136 Salão das Espadas
+137 Salão das Estátuas
+138 Sala do Trono 
+139 Sala do Quebra-cabeça
+140 Sala do Tesouro
+141 Torre do Farol
+142 A Alta Corte
+143 Bem-vindo ao Palácio de Cinzas
+144 Bem-vindo ao Palácio de Gelo
+145 Bem-vindo ao Palácio das Sombras
+146 Câmara do Chefe
+147 Cuidado com o Dragão
+148 Perigo:  Campo minado
+149 Não olhe para cima
+150 Corra!
+151 Mão única
+152 Capacete obrigatório nesta área
+153 Controles da comporta
+154 Mecanismo da chave sob esta placa
+155 Mecanismo da armadilha sob este painel
+156 Local de descanso da cápsula do tempo
+157 Este painel precisa de mais peso
+158 Olhe atrás da estátua
+159 Tesouro Enterrado
+160 O tesouro está no topo do pilar
+161 Com armadilha
+162 Sem armadilha
+163 Esse item é amaldiçoado
+164 Gandalf ativou uma armadilha
+165 Gandalf arrombou a fechadura
+166 Gandalf encontrou um segredo
+167 A porta está trancada
+168 O baú está trancado
+169 Reservado
+170 Reservado
+171 Reservado
+172 Reservado
+173 Reservado
+174 Reservado
+175 Reservado
+176 Reservado
+177 Reservado
+178 Reservado
+179 Reservado
+Carregar jogo
+Ferramentas
+Obrigado
+Quer mais?!
+Seja gentil!
+Grátis!
+Recordes
+Defesa de corte
+Defesa de impacto
+Defesa de fogo
+Defesa de gelo
+Defesa de ácido
+Defesa elétrica
+FIM DE JOGO
+REVIVER PRONTO
+Comprar  ($10)
+Loja
+Itens
+Trapaça
+Armas
+Especial
+Cabeça
+Corpo
+Pernas
+Equipamento
+Virtude
+Inverter alto-falantes
+Rápido e Feio
+Lindas sombras
+Lindas águas
+Linhas do terreno
+Linhas dos personagens
+Mip Map
+Z Bit  :
+Testando
+Como está o vídeo?
+Tempo restante: 
+Está bom
+Salvar jogo
+Slot 1,Slot 2,Slot 3,Slot 4,Slot 5,Slot 6,Slot 7,Slot 8,Slot 9,Slot 10,Slot 11,Slot 12
+!SEJA GENTIL!
+OBRIGADO!
+Este jogo é NICEWARE!  Para liberar
+a versão completa, você DEVE fazer
+algo legal por outra pessoa.
+Simples assim!  Basta digitar a frase
+abaixo e pronto...
+Mas tem uma pegadinha!  Você precisa
+fazer uma boa ação toda vez que jogar
+o jogo...
+E conte aos outros sobre SoulFu
+enquanto estiver nisso!
+ Jogadores em Rede
+Sair do jogo
+Iniciar jogo
+Tabela de recordes
+Nome
+Pontos
+Classe
+Puf!
+E a esperança quase se perdeu...  Quase...
+Sem salvar
+Sair mesmo?
+Loja do Mouse
+Itens:
+AçãoD:
+AçãoE:
+Câmera
+Mover 
+ Ajudantes
+250 Reservado
+251 Reservado
+252 Reservado
+253 Reservado
+254 Reservado
+255 Reservado
+256 Reservado
+257 Reservado
+258 Reservado
+Pular intro
+"Todos os animais são iguais, mas alguns animais são mais iguais que outros." -George_Orwell
+"Truques e traição são a prática dos tolos, que não têm o bom senso de ser honestos." -Benjamin_Franklin
+"Aqueles que depositam os votos não decidem nada.  Aqueles que contam os votos decidem tudo." -Josef_Stalin
+"Em tempos de engano universal, dizer a verdade torna-se um ato revolucionário." -George_Orwell
+"Eu estava mentalmente apto para carregar armas nucleares, mas não estou mentalmente apto se vejo um OVNI." -Maj._George_A._Filer,_III
+"Eu escrevi até que, por fim, ficou pronto, no comprimento e na largura, do tamanho que vocês veem." -John_Bunyan
+"Somos xícaras, sendo enchidas constante e silenciosamente.  O truque é saber como nos virar e deixar sair as coisas belas." -Ray_Bradbury
+"A vida é como um rolo de papel higiênico: quanto mais perto do fim, mais rápido ele acaba." -Andy_Rooney
+"A melhor cura para a insônia é dormir bastante." -W._C._Fields
+"Quando pessoas feias fazem caretas esquisitas, pessoas estranhas ganham corridas." -Lerry
+"Para durar, o governo terá de ser justo." -Ed_Leedskalnin
+"Os homens muitas vezes se tornam aquilo que acreditam ser." -Mahatma_Gandhi
+"Ser o último homem na Lua é uma honra muito duvidosa." -Gene_Cernan
+"O corpo diz o que as palavras não conseguem." -Martha_Graham
+"Confie em si mesmo; todo coração vibra com essa corda de ferro." -Ralph_Waldo_Emerson
+"Faça sempre aquilo que você tem medo de fazer." -Ralph_Waldo_Emerson
+"Não é desejável cultivar o respeito pela lei tanto quanto pelo que é certo." -Henry_David_Thoreau
+"Se você me dissesse há cinquenta anos que eu sustentaria minhas atividades com a venda de sinos de vento, eu diria que você estava louco." -Paolo_Soleri
+"Não herdamos a terra de nossos pais, nós a pegamos emprestada de nossos filhos" -Kenyan_Proverb
+"Anote minhas palavras: um avião-automóvel está chegando. Você pode sorrir. Mas ele virá..." -Henry_Ford
+"Você não pode depender dos seus olhos quando a imaginação está fora de foco." -Mark_Twain
+"A menos que tentemos o absurdo, não poderemos alcançar o impossível." -Albert_Einstein
+"Toda geração ri das modas antigas, mas segue religiosamente as novas." -Henry_David_Thoreau
+"A roupa faz o homem. Pessoas nuas têm pouca ou nenhuma influência na sociedade." -Mark_Twain
+"A autoeducação é, acredito firmemente, o único tipo de educação que existe." -Isaac_Asimov
+"A verdadeira disciplina está em dizer não às oportunidades erradas." -Peter_Drucker
+"Os verdadeiros pistoleiros sempre tentavam evitar sacar suas armas." -Michael_Crichton
+"Viva como você gostaria de ter vivido quando estiver morrendo." -Christian_Gellert
+288 Reservado
+289 Reservado
+290 Reservado
+291 Reservado
+292 Reservado
+293 Reservado
+294 Reservado
+295 Reservado
+296 Reservado
+297 Reservado
+298 Reservado
+299 Reservado
+300 Reservado
+301 Reservado
+302 Reservado
+303 Reservado
+304 Reservado
+305 Reservado
+306 Reservado
+307 Reservado
+308 Reservado
+309 Reservado
+Toda a sua base nos pertence!
+Comece a se exercitar!
+'Arara' de trás para frente é 'Arara'!
+Tente jogar no estilo ironman!
+Bebida alcoólica faz mal!
+Bibliotecas são divertidas!
+Televisão é perda de tempo!
+Empréstimos custam o dobro!
+Fique longe dos cartões de crédito!
+Seja mais gentil com a mamãe e o papai!
+Vá em frente!  Chame-a para sair!
+Sempre mude para melhor!
+Videogames derretem o cérebro!
+Você não consegue lamber o cotovelo!
+Use o cinto de segurança e dirija DEVAGAR!
+Gatos são melhores que cachorros!
+Cachorros são melhores que gatos!
+Aprenda a SONHAR LUCIDAMENTE!
+Coma mais frutas!
+Sorria mais!  Sorria AGORA!

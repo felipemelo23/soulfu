@@ -297,8 +297,20 @@ Refresh()
 
 
   // Language Flags
-  y = 11.0
+  y = 13.5
   yadd = -2.5
+
+  if(flag7 || picked_flag == 7)
+    flag7 = WindowImage(-5.00, y, 4.00, 2.00, "FILE:=BRAZIL.RGB", "Português", flag7)
+    if(flag7 == 255)
+      ButtonSound()
+      picked_flag = 7
+      FileWriteByte("FILE:CONFIG.DAT", 67, picked_flag-1)
+      SystemSet(SYS_USERLANGUAGE, 0, 0, picked_flag-1)
+      flag7 = 254
+  else
+    flag7 = WindowImage(-4.00, y+0.50, 2.00, 1.00, "FILE:=BRAZIL.RGB", NULL, 0)
+  y = y + yadd
 
   if(flag6 || picked_flag == 6)
     flag6 = WindowImage(-5.00, y, 4.00, 2.00, "FILE:=POLAND.RGB", "Polski", flag6)

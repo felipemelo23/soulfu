@@ -1749,34 +1749,34 @@ signed char sdf_insert_data(unsigned char* file_pos, unsigned char* data_to_add,
             file_size--;
         }
 
-        if((unsigned int) file_pos >= file_start && (unsigned int) file_pos <= (file_start+file_size) && (file_type&15) != SDF_FILE_IS_UNUSED)
+        if(ptr_to_u32(file_pos) >= file_start && ptr_to_u32(file_pos) <= (file_start+file_size) && (file_type&15) != SDF_FILE_IS_UNUSED)
         {
             // We found a match...  Make sure we have enough memory reserved to perform the operation...
             if(bytes_to_add < 0)
             {
                 // Removing data...  Figure out how many bytes we're really getting rid of...
                 bytes_to_subtract = -bytes_to_add;
-                if(file_start+file_size > ((unsigned int) file_pos)+bytes_to_subtract)
+                if(file_start+file_size > (ptr_to_u32(file_pos))+bytes_to_subtract)
                 {
                     // Trying to remove interior bytes...  Need to shuffle data...
-                    memmove(file_pos, file_pos+bytes_to_subtract, file_size+file_start-((unsigned int) file_pos));
+                    memmove(file_pos, file_pos+bytes_to_subtract, file_size+file_start-(ptr_to_u32(file_pos)));
                 }
                 file_size-=bytes_to_subtract;
 
 
                 // Adjust header offsets...
-                file_offset = ((unsigned int) file_pos) - file_start;
+                file_offset = (ptr_to_u32(file_pos)) - file_start;
                 if((file_type&15) == SDF_FILE_IS_SRF)
                 {
                     repeat(j, 14)
                     {
-                        offset = sdf_read_unsigned_int((unsigned char*) (file_start+40+(j<<2)));
+                        offset = sdf_read_unsigned_int(u32p(file_start+40+(j<<2)));
                         if(offset >= file_offset)
                         {
                             if(offset > ((unsigned int) bytes_to_subtract))
                             {
                                 offset-=bytes_to_subtract;
-                                sdf_write_unsigned_int((unsigned char*) (file_start+40+(j<<2)), offset);
+                                sdf_write_unsigned_int(u32p(file_start+40+(j<<2)), offset);
                             }
                         }
                     }
@@ -1784,7 +1784,7 @@ signed char sdf_insert_data(unsigned char* file_pos, unsigned char* data_to_add,
 
 
                 // Pad end of file with 0's
-                memset(((unsigned char*) file_start)+file_size, 0, bytes_to_subtract);
+                memset(u32p(file_start)+file_size, 0, bytes_to_subtract);
                 if((file_type&15) == SDF_FILE_IS_SRC || (file_type&15) == SDF_FILE_IS_TXT)
                 {
                     // Don't allow last 0 to be removed...
@@ -1812,7 +1812,7 @@ signed char sdf_insert_data(unsigned char* file_pos, unsigned char* data_to_add,
 
                     // We have enough room to add the data...  Start by shuffling the old data so we
                     // don't overwrite anything...
-                    memmove(file_pos+bytes_to_add, file_pos, file_size+file_start-((unsigned int) file_pos));
+                    memmove(file_pos+bytes_to_add, file_pos, file_size+file_start-(ptr_to_u32(file_pos)));
 
 
                     // Then copy in the new data
@@ -1830,16 +1830,16 @@ signed char sdf_insert_data(unsigned char* file_pos, unsigned char* data_to_add,
 
 
                     // Adjust header offsets...
-                    file_offset = ((unsigned int) file_pos) - file_start;
+                    file_offset = (ptr_to_u32(file_pos)) - file_start;
                     if((file_type&15) == SDF_FILE_IS_SRF)
                     {
                         repeat(j, 14)
                         {
-                            offset = sdf_read_unsigned_int((unsigned char*) (file_start+40+(j<<2)));
+                            offset = sdf_read_unsigned_int(u32p(file_start+40+(j<<2)));
                             if(offset >= file_offset)
                             {
                                 offset+=bytes_to_add;
-                                sdf_write_unsigned_int((unsigned char*) (file_start+40+(j<<2)), offset);
+                                sdf_write_unsigned_int(u32p(file_start+40+(j<<2)), offset);
                             }
                         }
                     }

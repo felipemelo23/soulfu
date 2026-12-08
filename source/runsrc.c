@@ -1535,12 +1535,12 @@ signed char run_script(unsigned char* address, unsigned char* file_start, unsign
                                 select_center_xyz[X] = ((int) (select_center_xyz[X]*4.0f)) * 0.25f;
                                 select_center_xyz[Y] = ((int) (select_center_xyz[Y]*4.0f)) * 0.25f;
                                 select_center_xyz[Z] = ((int) (select_center_xyz[Z]*4.0f)) * 0.25f;
-                                render_insert_vertex((unsigned char*) j, (unsigned short) k, select_center_xyz, 0, MAX_VERTEX);
+                                render_insert_vertex(((unsigned char*) u32_to_ptr(j)), (unsigned short) k, select_center_xyz, 0, MAX_VERTEX);
                             }
                             else
                             {
                                 // Normal plop vertex...
-                                render_insert_vertex((unsigned char*) j, (unsigned short) k, select_center_xyz, 0, MAX_VERTEX);
+                                render_insert_vertex(((unsigned char*) u32_to_ptr(j)), (unsigned short) k, select_center_xyz, 0, MAX_VERTEX);
                             }
                             break;
                         case SYS_MODELSELECT:
@@ -1600,59 +1600,59 @@ signed char run_script(unsigned char* address, unsigned char* file_start, unsign
                                     i--;
                                     if(select_inlist((unsigned short) i))
                                     {
-                                        render_insert_vertex((unsigned char*) j, (unsigned short) k, NULL, (unsigned short) i, MAX_VERTEX);
+                                        render_insert_vertex(((unsigned char*) u32_to_ptr(j)), (unsigned short) k, NULL, (unsigned short) i, MAX_VERTEX);
                                     }
                                 }
                                 select_num = 0;
                             }
                             break;
                         case SYS_MODELPLOPTRIANGLE:
-                            render_insert_triangle((unsigned char*) j, (unsigned short) k, TRUE, (unsigned char) m);
+                            render_insert_triangle(((unsigned char*) u32_to_ptr(j)), (unsigned short) k, TRUE, (unsigned char) m);
                             break;
                         case SYS_MODELDELETETRIANGLE:
-                            render_insert_triangle((unsigned char*) j, (unsigned short) k, FALSE, (unsigned char) m);
+                            render_insert_triangle(((unsigned char*) u32_to_ptr(j)), (unsigned short) k, FALSE, (unsigned char) m);
                             break;
                         case SYS_MODELREGENERATE:
-                            render_generate_bone_normals((unsigned char*) j, (unsigned short) k);
+                            render_generate_bone_normals(((unsigned char*) u32_to_ptr(j)), (unsigned short) k);
                             break;
                         case SYS_MODELPLOPJOINT:
-                            render_insert_joint((unsigned char*) j, (unsigned short) k, select_center_xyz, 0, (unsigned char) m);
+                            render_insert_joint(((unsigned char*) u32_to_ptr(j)), (unsigned short) k, select_center_xyz, 0, (unsigned char) m);
                             if(key_down[SDL_SCANCODE_X])
                             {
                                 select_center_xyz[X]=-select_center_xyz[X];
-                                render_insert_joint((unsigned char*) j, (unsigned short) k, select_center_xyz, 0, (unsigned char) m);
+                                render_insert_joint(((unsigned char*) u32_to_ptr(j)), (unsigned short) k, select_center_xyz, 0, (unsigned char) m);
                                 select_center_xyz[X]=-select_center_xyz[X];
                             }
                             break;
                         case SYS_MODELPLOPBONE:
-                            render_insert_bone((unsigned char*) j, (unsigned short) k, select_list[0], select_list[1], TRUE, (unsigned char) m);
+                            render_insert_bone(((unsigned char*) u32_to_ptr(j)), (unsigned short) k, select_list[0], select_list[1], TRUE, (unsigned char) m);
                             break;
                         case SYS_MODELDELETEBONE:
-                            render_insert_bone((unsigned char*) j, (unsigned short) k, select_list[0], select_list[1], FALSE, 0);
+                            render_insert_bone(((unsigned char*) u32_to_ptr(j)), (unsigned short) k, select_list[0], select_list[1], FALSE, 0);
                             break;
                         case SYS_MODELDELETEJOINT:
-                            render_insert_joint((unsigned char*) j, (unsigned short) k, NULL, select_list[0], 0);
+                            render_insert_joint(((unsigned char*) u32_to_ptr(j)), (unsigned short) k, NULL, select_list[0], 0);
                             break;
                         case SYS_MODELJOINTSIZE:
                             repeat(i, select_num)
                             {
-                                render_joint_size((unsigned char*) j, (unsigned short) k, select_list[i], (unsigned char) m);
+                                render_joint_size(((unsigned char*) u32_to_ptr(j)), (unsigned short) k, select_list[i], (unsigned char) m);
                             }
                             break;
                         case SYS_MODELBONEID:
-                            render_bone_id((unsigned char*) j, (unsigned short) k, select_list[0], select_list[1], (unsigned char) m);
+                            render_bone_id(((unsigned char*) u32_to_ptr(j)), (unsigned short) k, select_list[0], select_list[1], (unsigned char) m);
                             break;
                         case SYS_MODELCRUNCH:
-                            render_crunch_rdy((unsigned char*) j);
+                            render_crunch_rdy(((unsigned char*) u32_to_ptr(j)));
                             break;
                         case SYS_MODELROTATEBONES:
-                            render_rotate_bones((unsigned char*) j, (unsigned short) k, (signed char) m, FALSE);
+                            render_rotate_bones(((unsigned char*) u32_to_ptr(j)), (unsigned short) k, (signed char) m, FALSE);
                             break;
                         case SYS_MODELUNROTATEBONES:
-                            render_rotate_bones((unsigned char*) j, (unsigned short) k, (signed char) 0, TRUE);
+                            render_rotate_bones(((unsigned char*) u32_to_ptr(j)), (unsigned short) k, (signed char) 0, TRUE);
                             break;
                         case SYS_MODELHIDE:
-                            hide_vertices((unsigned char*) j, (unsigned short) k, (unsigned char) m);
+                            hide_vertices(((unsigned char*) u32_to_ptr(j)), (unsigned short) k, (unsigned char) m);
                             break;
                         case SYS_MODELTRIANGLELINES:
                             triangle_lines = (triangle_lines+1)&1;
@@ -1660,74 +1660,74 @@ signed char run_script(unsigned char* address, unsigned char* file_start, unsign
                         case SYS_MODELCOPYPASTE:
                             if(m)
                             {
-                                render_paste_selected((unsigned char*) j, (unsigned short) k, (unsigned char) (m-1));
+                                render_paste_selected(((unsigned char*) u32_to_ptr(j)), (unsigned short) k, (unsigned char) (m-1));
                             }
                             else
                             {
-                                render_copy_selected((unsigned char*) j, (unsigned short) k);
+                                render_copy_selected(((unsigned char*) u32_to_ptr(j)), (unsigned short) k);
                             }
                             break;
                         case SYS_MODELWELDVERTICES:
-                            weld_selected_vertices((unsigned char*) j, (unsigned short) k, (unsigned char) m);
+                            weld_selected_vertices(((unsigned char*) u32_to_ptr(j)), (unsigned short) k, (unsigned char) m);
                             break;
                         case SYS_MODELWELDTEXVERTICES:
-                            weld_selected_tex_vertices((unsigned char*) j, (unsigned short) k);
+                            weld_selected_tex_vertices(((unsigned char*) u32_to_ptr(j)), (unsigned short) k);
                             break;
                         case SYS_MODELFLIP:
-                            flip_selected_vertices((unsigned char*) j, (unsigned short) k, (unsigned char) m);
+                            flip_selected_vertices(((unsigned char*) u32_to_ptr(j)), (unsigned short) k, (unsigned char) m);
                             break;
                         case SYS_MODELSCALE:
-//                            scale_selected_vertices((unsigned char*) j, (unsigned short) k, (unsigned char) m, 0.95f);
-//                            scale_selected_vertices((unsigned char*) j, (unsigned short) k, (unsigned char) m, 0.75f);
+//                            scale_selected_vertices(((unsigned char*) u32_to_ptr(j)), (unsigned short) k, (unsigned char) m, 0.95f);
+//                            scale_selected_vertices(((unsigned char*) u32_to_ptr(j)), (unsigned short) k, (unsigned char) m, 0.75f);
 
 // Temporary tools...
-//                              set_selected_vertices((unsigned char*) j, (unsigned short) k, (unsigned char) m, -1.25f);
+//                              set_selected_vertices(((unsigned char*) u32_to_ptr(j)), (unsigned short) k, (unsigned char) m, -1.25f);
                             if(m == Z)
                             {
-//                                move_selected_vertices((unsigned char*) j, (unsigned short) k, (unsigned char) m, 0.0625f);
-//                                move_selected_vertices((unsigned char*) j, (unsigned short) k, (unsigned char) m, -0.25f);
-//                                break_anim_selected_vertices((unsigned char*) j, (unsigned short) k);
+//                                move_selected_vertices(((unsigned char*) u32_to_ptr(j)), (unsigned short) k, (unsigned char) m, 0.0625f);
+//                                move_selected_vertices(((unsigned char*) u32_to_ptr(j)), (unsigned short) k, (unsigned char) m, -0.25f);
+//                                break_anim_selected_vertices(((unsigned char*) u32_to_ptr(j)), (unsigned short) k);
 
 
-                                break_anim_joints((unsigned char*) j, (unsigned short) k);
+                                break_anim_joints(((unsigned char*) u32_to_ptr(j)), (unsigned short) k);
 
 
-//                                scale_selected_vertices((unsigned char*) j, (unsigned short) k, (unsigned char) m, 0.86666666666666f);
-//                                scale_selected_vertices_centrid((unsigned char*) j, (unsigned short) k, 0.86666666666666f);
+//                                scale_selected_vertices(((unsigned char*) u32_to_ptr(j)), (unsigned short) k, (unsigned char) m, 0.86666666666666f);
+//                                scale_selected_vertices_centrid(((unsigned char*) u32_to_ptr(j)), (unsigned short) k, 0.86666666666666f);
                             }
                             else
                             {
-//                                move_selected_vertices((unsigned char*) j, (unsigned short) k, (unsigned char) m, 1.00f);
+//                                move_selected_vertices(((unsigned char*) u32_to_ptr(j)), (unsigned short) k, (unsigned char) m, 1.00f);
                                 if(m == X)
                                 {
-                                    rotate_selected_vertices((unsigned char*) j, (unsigned short) k);
+                                    rotate_selected_vertices(((unsigned char*) u32_to_ptr(j)), (unsigned short) k);
                                 }
                                 else
                                 {
-                                    scale_all_joints_and_vertices((unsigned char*) j, 1.25f);
-//                                    scale_selected_vertices((unsigned char*) j, (unsigned short) k, X, 0.9f);
-//                                    scale_selected_vertices((unsigned char*) j, (unsigned short) k, Y, 0.9f);
-//                                    scale_selected_vertices((unsigned char*) j, (unsigned short) k, Z, 0.9f);
+                                    scale_all_joints_and_vertices(((unsigned char*) u32_to_ptr(j)), 1.25f);
+//                                    scale_selected_vertices(((unsigned char*) u32_to_ptr(j)), (unsigned short) k, X, 0.9f);
+//                                    scale_selected_vertices(((unsigned char*) u32_to_ptr(j)), (unsigned short) k, Y, 0.9f);
+//                                    scale_selected_vertices(((unsigned char*) u32_to_ptr(j)), (unsigned short) k, Z, 0.9f);
                                 }
 
 //                                if(m == X)
 //                                {
-//                                    tree_rotate_selected_vertices((unsigned char*) j, (unsigned short) k, 0.24f);
+//                                    tree_rotate_selected_vertices(((unsigned char*) u32_to_ptr(j)), (unsigned short) k, 0.24f);
 //                                }
 //                                else
 //                                {
-//                                    tree_rotate_selected_vertices((unsigned char*) j, (unsigned short) k, -0.24f);
+//                                    tree_rotate_selected_vertices(((unsigned char*) u32_to_ptr(j)), (unsigned short) k, -0.24f);
 //                                }
                             }
                             break;
                         case SYS_MODELTEXSCALE:
-                            scale_selected_tex_vertices((unsigned char*) j, (unsigned short) k, (unsigned char) m, 0.984375f);
+                            scale_selected_tex_vertices(((unsigned char*) u32_to_ptr(j)), (unsigned short) k, (unsigned char) m, 0.984375f);
                             break;
                         case SYS_MODELANCHOR:
                             do_anchor_swap = TRUE;
                             break;
                         case SYS_MODELTEXFLAGSALPHA:
-                            call_address = get_start_of_triangles((unsigned char*) j, (unsigned short) k, (unsigned char) (m>>16));
+                            call_address = get_start_of_triangles(((unsigned char*) u32_to_ptr(j)), (unsigned short) k, (unsigned char) (m>>16));
                             if(call_address)
                             {
                                 if(*call_address)
@@ -1740,40 +1740,40 @@ signed char run_script(unsigned char* address, unsigned char* file_start, unsign
                             }
                             break;
                         case SYS_MODELADDFRAME:
-                            render_insert_frame((unsigned char*) j, (unsigned short) k, (unsigned char) m);
-                            ddd_generate_model_action_list((unsigned char*) j);
+                            render_insert_frame(((unsigned char*) u32_to_ptr(j)), (unsigned short) k, (unsigned char) m);
+                            ddd_generate_model_action_list(((unsigned char*) u32_to_ptr(j)));
                             break;
                         case SYS_MODELFRAMEFLAGS:
-                            call_address = get_start_of_frame((unsigned char*) j, (unsigned short) k);
+                            call_address = get_start_of_frame(((unsigned char*) u32_to_ptr(j)), (unsigned short) k);
                             if(call_address)
                             {
                                 *(call_address + 1) = (unsigned char) m;
                             }
                             break;
                         case SYS_MODELFRAMEACTIONNAME:
-                            call_address = get_start_of_frame((unsigned char*) j, (unsigned short) k);
+                            call_address = get_start_of_frame(((unsigned char*) u32_to_ptr(j)), (unsigned short) k);
                             if(call_address)
                             {
                                 *(call_address) = (unsigned char) m;
-                                ddd_generate_model_action_list((unsigned char*) j);
+                                ddd_generate_model_action_list(((unsigned char*) u32_to_ptr(j)));
                             }
                             break;
                         case SYS_MODELADDBASEMODEL:
-                            render_insert_base_model((unsigned char*) j, (unsigned short) k, (unsigned char) m);
+                            render_insert_base_model(((unsigned char*) u32_to_ptr(j)), (unsigned short) k, (unsigned char) m);
                             break;
                         case SYS_MODELFRAMEBASEMODEL:
-                            render_change_frame_base_model((unsigned char*) j, (unsigned short) k, (unsigned short) m);
+                            render_change_frame_base_model(((unsigned char*) u32_to_ptr(j)), (unsigned short) k, (unsigned short) m);
                             break;
                         case SYS_MODELEXTERNALFILENAME:
-                            render_get_set_external_linkage((unsigned char*) j, (unsigned char*) k);
+                            render_get_set_external_linkage(((unsigned char*) u32_to_ptr(j)), ((unsigned char*) u32_to_ptr(k)));
                             break;
                         case SYS_MODELSHADOWTEXTURE:
-                            call_address = (unsigned char*) j;
+                            call_address = ((unsigned char*) u32_to_ptr(j));
                             call_address += 6 + (ACTION_MAX<<1) + (k&3);
                             *call_address = (unsigned char) m;
                             break;
                         case SYS_MODELSHADOWALPHA:
-                            call_address = get_start_of_frame_shadows((unsigned char*) j, (unsigned short) k);
+                            call_address = get_start_of_frame_shadows(((unsigned char*) u32_to_ptr(j)), (unsigned short) k);
                             script_temp_j = j;
                             script_temp_k = k;
                             if(call_address)
@@ -1835,12 +1835,12 @@ signed char run_script(unsigned char* address, unsigned char* file_start, unsign
                                     k = script_temp_k;
                                     j = script_temp_j;
                                     k++;
-                                    call_address = get_frame_pointer((unsigned char*) j, (unsigned short) k);
+                                    call_address = get_frame_pointer(((unsigned char*) u32_to_ptr(j)), (unsigned short) k);
                                     while(call_address)
                                     {
                                         (*((unsigned int*) call_address))=(*((unsigned int*) call_address))+script_temp_i;
                                         k++;
-                                        call_address = get_frame_pointer((unsigned char*) j, (unsigned short) k);
+                                        call_address = get_frame_pointer(((unsigned char*) u32_to_ptr(j)), (unsigned short) k);
                                     }
                                 }
                             }
@@ -1848,18 +1848,18 @@ signed char run_script(unsigned char* address, unsigned char* file_start, unsign
                         case SYS_MODELINTERPOLATE:
                             if(m)
                             {
-                                render_shadow_reset((unsigned char*) j, (unsigned short) k);
+                                render_shadow_reset(((unsigned char*) u32_to_ptr(j)), (unsigned short) k);
                             }
                             else
                             {
-                                render_interpolate((unsigned char*) j, (unsigned short) k);
+                                render_interpolate(((unsigned char*) u32_to_ptr(j)), (unsigned short) k);
                             }
                             break;
                         case SYS_MODELCENTER:
-                            render_center_frame((unsigned char*) j, (unsigned short) k, (unsigned char) m);
+                            render_center_frame(((unsigned char*) u32_to_ptr(j)), (unsigned short) k, (unsigned char) m);
                             break;
                         case SYS_MODELDETEXTURE:
-                            remove_all_tex_vertex((unsigned char*) j, (unsigned short) k);
+                            remove_all_tex_vertex(((unsigned char*) u32_to_ptr(j)), (unsigned short) k);
                             break;
                         case SYS_MODELPLOPATSTRING:
                             sprintf(DEBUG_STRING, "SPACE=Plop %2.2f, %2.2f, %2.2f SHIFT=Snap", select_center_xyz[X], select_center_xyz[Y], select_center_xyz[Z]);
@@ -1868,10 +1868,10 @@ signed char run_script(unsigned char* address, unsigned char* file_start, unsign
                             render_marked_frame = (unsigned short) k;
                             break;
                         case SYS_MODELCOPYFRAME:
-                            render_copy_frame((unsigned char*) j, (unsigned short) k);
+                            render_copy_frame(((unsigned char*) u32_to_ptr(j)), (unsigned short) k);
                             break;
                         case SYS_MODELAUTOSHADOW:
-                            render_auto_shadow((unsigned char*) j, (unsigned short) k, (unsigned char) m);
+                            render_auto_shadow(((unsigned char*) u32_to_ptr(j)), (unsigned short) k, (unsigned char) m);
                             break;
                     #endif
                     case SYS_WATERLAYERSACTIVE:
@@ -2440,7 +2440,7 @@ log_message("ERROR:  SYS_PLAYERCONTROLHANDLED Called...");
                             break;
                         case SYS_ROOMPLOPVERTEX:
                             // j is the file, m is TRUE if you want the vertex to be selected after being plop'd...
-                            room_srf_add_vertex((unsigned char*) j, select_center_xyz[X], select_center_xyz[Y], select_center_xyz[Z], (unsigned char) m);
+                            room_srf_add_vertex(((unsigned char*) u32_to_ptr(j)), select_center_xyz[X], select_center_xyz[Y], select_center_xyz[Z], (unsigned char) m);
                             break;
                         case SYS_ROOMDELETEVERTEX:
                             if(room_select_num > 0)
@@ -2451,25 +2451,25 @@ log_message("ERROR:  SYS_PLAYERCONTROLHANDLED Called...");
                                     i--;
                                     if(room_select_inlist((unsigned short) i))
                                     {
-                                        room_srf_delete_vertex((unsigned char*) j, (unsigned short) i);
+                                        room_srf_delete_vertex(((unsigned char*) u32_to_ptr(j)), (unsigned short) i);
                                     }
                                 }
                                 room_select_num = 0;
-                                room_srf_autotexture((unsigned char*) j);
+                                room_srf_autotexture(((unsigned char*) u32_to_ptr(j)));
                             }
                             break;
                         case SYS_ROOMWELDVERTICES:
-                            room_srf_weld_selected_vertices((unsigned char*) j);
+                            room_srf_weld_selected_vertices(((unsigned char*) u32_to_ptr(j)));
                             break;
                         case SYS_ROOMCLEAREXTERIORWALL:
-                            room_srf_clear_exterior((unsigned char*) j, 0, TRUE);
+                            room_srf_clear_exterior(((unsigned char*) u32_to_ptr(j)), 0, TRUE);
                             break;
                         case SYS_ROOMPLOPEXTERIORWALL:
                             if(room_select_num > 0)
                             {
                                 k = room_select_list[room_select_num-1];
-                                room_srf_add_next_exterior_wall((unsigned char*) j, (unsigned short) k);
-                                room_srf_minimap_build((unsigned char*) j);
+                                room_srf_add_next_exterior_wall(((unsigned char*) u32_to_ptr(j)), (unsigned short) k);
+                                room_srf_minimap_build(((unsigned char*) u32_to_ptr(j)));
                             }
                             break;
                         case SYS_ROOMEXTERIORWALLFLAGS:
@@ -2478,11 +2478,11 @@ log_message("ERROR:  SYS_PLAYERCONTROLHANDLED Called...");
                             {
                                 i = room_select_list[room_select_num-2];
                                 k = room_select_list[room_select_num-1];
-                                room_srf_exterior_wall_flags((unsigned char*) j, (unsigned short) i, (unsigned short) k, TRUE, (unsigned char) m);
+                                room_srf_exterior_wall_flags(((unsigned char*) u32_to_ptr(j)), (unsigned short) i, (unsigned short) k, TRUE, (unsigned char) m);
                             }
                             break;
                         case SYS_ROOMPLOPWAYPOINT:
-                            room_srf_add_waypoint((unsigned char*) j, select_center_xyz[X], select_center_xyz[Y]);
+                            room_srf_add_waypoint(((unsigned char*) u32_to_ptr(j)), select_center_xyz[X], select_center_xyz[Y]);
                             break;
                         case SYS_ROOMDELETEWAYPOINT:
                             if(room_select_num > 0)
@@ -2493,7 +2493,7 @@ log_message("ERROR:  SYS_PLAYERCONTROLHANDLED Called...");
                                     i--;
                                     if(room_select_inlist((unsigned short) i))
                                     {
-                                        room_srf_delete_waypoint((unsigned char*) j, (unsigned char) i);
+                                        room_srf_delete_waypoint(((unsigned char*) u32_to_ptr(j)), (unsigned char) i);
                                     }
                                 }
                                 room_select_num = 0;
@@ -2502,86 +2502,86 @@ log_message("ERROR:  SYS_PLAYERCONTROLHANDLED Called...");
                         case SYS_ROOMLINKWAYPOINT:
                             if(room_select_num == 2)
                             {
-                                room_srf_link_waypoint((unsigned char*) j, (unsigned char) room_select_list[0], (unsigned char) room_select_list[1]);
+                                room_srf_link_waypoint(((unsigned char*) u32_to_ptr(j)), (unsigned char) room_select_list[0], (unsigned char) room_select_list[1]);
                                 room_select_num = 0;
                             }
                             break;
                         case SYS_ROOMUNLINKWAYPOINT:
                             if(room_select_num == 2)
                             {
-                                room_srf_unlink_waypoint((unsigned char*) j, (unsigned char) room_select_list[0], (unsigned char) room_select_list[1]);
+                                room_srf_unlink_waypoint(((unsigned char*) u32_to_ptr(j)), (unsigned char) room_select_list[0], (unsigned char) room_select_list[1]);
                                 room_select_num = 0;
                             }
                             break;
                         case SYS_ROOMDELETEBRIDGE:
                             if(room_select_num > 0)
                             {
-                                room_srf_delete_bridge((unsigned char*) j, (unsigned char) (room_select_list[0]>>1));
+                                room_srf_delete_bridge(((unsigned char*) u32_to_ptr(j)), (unsigned char) (room_select_list[0]>>1));
                                 room_select_num = 0;
                             }
                             break;
                         case SYS_ROOMPLOPTRIANGLE:
                             if(room_select_num > 2)
                             {
-                                room_srf_add_texture_triangle((unsigned char*) j, (unsigned char) k, room_select_list[0], room_select_list[1], room_select_list[2], NULL, NULL, NULL);
+                                room_srf_add_texture_triangle(((unsigned char*) u32_to_ptr(j)), (unsigned char) k, room_select_list[0], room_select_list[1], room_select_list[2], NULL, NULL, NULL);
                                 room_select_num = 0;
-                                room_srf_autotexture((unsigned char*) j);
+                                room_srf_autotexture(((unsigned char*) u32_to_ptr(j)));
                             }
                             break;
                         case SYS_ROOMPLOPFAN:
                             if(room_select_num > 2)
                             {
-                                room_srf_add_texture_triangle((unsigned char*) j, (unsigned char) k, room_select_list[0], room_select_list[1], room_select_list[2], NULL, NULL, NULL);
+                                room_srf_add_texture_triangle(((unsigned char*) u32_to_ptr(j)), (unsigned char) k, room_select_list[0], room_select_list[1], room_select_list[2], NULL, NULL, NULL);
                                 i = room_select_list[0];
-                                k = (int) room_select_data[0];
+                                k = (int) ptr_to_u32(room_select_data[0]);
 
                                 script_temp_i = room_select_list[2];
-                                script_temp_k = (int) room_select_data[2];
+                                script_temp_k = (int) ptr_to_u32(room_select_data[2]);
 
                                 room_select_num = 0;
-                                room_srf_autotexture((unsigned char*) j);
-                                room_select_add((unsigned short) i, (unsigned char*) k, 3);
-                                room_select_add((unsigned short) script_temp_i, (unsigned char*) script_temp_k, 3);
+                                room_srf_autotexture(((unsigned char*) u32_to_ptr(j)));
+                                room_select_add((unsigned short) i, ((unsigned char*) u32_to_ptr(k)), 3);
+                                room_select_add((unsigned short) script_temp_i, ((unsigned char*) u32_to_ptr(script_temp_k)), 3);
                             }
                             break;
                         case SYS_ROOMDELETETRIANGLE:
                             if(room_select_num > 2)
                             {
-                                room_srf_delete_triangle((unsigned char*) j, room_select_list[0], room_select_list[1], room_select_list[2]);
+                                room_srf_delete_triangle(((unsigned char*) u32_to_ptr(j)), room_select_list[0], room_select_list[1], room_select_list[2]);
                                 room_select_num = 0;
-                                room_srf_autotexture((unsigned char*) j);
+                                room_srf_autotexture(((unsigned char*) u32_to_ptr(j)));
                             }
                             break;
                         case SYS_ROOMGROUP:
                             if(k == 0)
                             {
-                                room_group_set((unsigned char*) j, (unsigned short) m);
+                                room_group_set(((unsigned char*) u32_to_ptr(j)), (unsigned short) m);
                             }
                             else if(k == 1)
                             {
-                                room_group_add((unsigned char*) j, FALSE);
+                                room_group_add(((unsigned char*) u32_to_ptr(j)), FALSE);
                             }
                             else if(k == 2)
                             {
-                                room_group_add((unsigned char*) j, TRUE);
+                                room_group_add(((unsigned char*) u32_to_ptr(j)), TRUE);
                             }
                             break;
                         case SYS_ROOMOBJECT:
                             if(k == 0)
                             {
-                                room_object_set((unsigned char*) j, (unsigned short) m);
+                                room_object_set(((unsigned char*) u32_to_ptr(j)), (unsigned short) m);
                             }
                             else if(k == 1)
                             {
-                                room_object_add((unsigned char*) j, FALSE);
+                                room_object_add(((unsigned char*) u32_to_ptr(j)), FALSE);
                             }
                             else if(k == 2)
                             {
-                                room_object_add((unsigned char*) j, TRUE);
+                                room_object_add(((unsigned char*) u32_to_ptr(j)), TRUE);
                             }
                             break;
                         case SYS_ROOMAUTOTEXTURE:
-                            room_srf_autotexture((unsigned char*) j);
+                            room_srf_autotexture(((unsigned char*) u32_to_ptr(j)));
                             break;
                         case SYS_ROOMAUTOTRIM:
                             if(m == 1)
@@ -2610,7 +2610,7 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                             else if(m == 5)
                             {
                                 // 5 is used to do the autotrim...
-                                room_srf_autotrim((unsigned char*) j);
+                                room_srf_autotrim(((unsigned char*) u32_to_ptr(j)));
                             }
                             else if(m > 1)
                             {
@@ -2620,21 +2620,21 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                             break;
                         case SYS_ROOMTEXTUREFLAGS:
                             // j is the srf file, k is the texture (0-31), m is the new value for the flags...
-                            room_srf_textureflags((unsigned char*) j, (unsigned char) k, TRUE, (unsigned char) m);
+                            room_srf_textureflags(((unsigned char*) u32_to_ptr(j)), (unsigned char) k, TRUE, (unsigned char) m);
                             break;
                         case SYS_ROOMHARDPLOPPER:
                             // j is the srf file, k is the width/normalization/other info (size in lower 8 bits) (normalization flag in bit 8 (256)) (base vertex ledge flag in bit 9 (512)) (randomize ledge flag in bit 10 (1024)) (ledge height in bits 11,12,13,14,15), m is the hard plopper type (0==fence, 1==stairs)
-                            room_srf_hardplopper((unsigned char*) j, (unsigned char) (k&255), (unsigned char) ((k>>8)&1),(unsigned char) m, (unsigned char) ((k>>9)&1), (unsigned char) ((k>>10)&1), (unsigned char) (((k>>11)&31) + 2));
+                            room_srf_hardplopper(((unsigned char*) u32_to_ptr(j)), (unsigned char) (k&255), (unsigned char) ((k>>8)&1),(unsigned char) m, (unsigned char) ((k>>9)&1), (unsigned char) ((k>>10)&1), (unsigned char) (((k>>11)&31) + 2));
                             break;
                         case SYS_ROOMCOPYPASTE:
                             // j is the srf file, m is TRUE for paste (copy otherwise)...
                             if(m)
                             {
-                                room_srf_paste((unsigned char*) j);
+                                room_srf_paste(((unsigned char*) u32_to_ptr(j)));
                             }
                             else
                             {
-                                room_srf_copy((unsigned char*) j);
+                                room_srf_copy(((unsigned char*) u32_to_ptr(j)));
                             }
                             break;
                     #endif
@@ -2734,17 +2734,17 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                             // Sets the g'nomify working direction between two joints on a model...  m has both joints stacked in it...
                             script_temp_i = (unsigned short) (((unsigned int)m)&65535);  // joint one (start of vector)
                             script_temp_j = (unsigned short) (((unsigned int)m)>>16);    // joint two (end of vector)
-                            render_gnomify_working_direction((unsigned char*) j, (unsigned short) k, (unsigned short) script_temp_i, (unsigned short) script_temp_j);
+                            render_gnomify_working_direction(((unsigned char*) u32_to_ptr(j)), (unsigned short) k, (unsigned short) script_temp_i, (unsigned short) script_temp_j);
                             break;
                         case SYS_GNOMIFYJOINT:
                             // Moves a joint around by a specified amount...  m has joint number and percentage stacked in it...
                             script_temp_i = (unsigned short) (((unsigned int)m)&65535);  // joint number
                             script_temp_j = (unsigned short) (((unsigned int)m)>>16);    // percentage
-                            render_gnomify_affect_joint((unsigned char*) j, (unsigned short) k, (unsigned short) script_temp_i, (unsigned char) script_temp_j);
+                            render_gnomify_affect_joint(((unsigned char*) u32_to_ptr(j)), (unsigned short) k, (unsigned short) script_temp_i, (unsigned char) script_temp_j);
                             break;
                         case SYS_JOINTFROMVERTEX:
                             // Moves a joint to the location of a vertex...  Assumes last joint and last vertex are used...
-                            render_joint_from_vertex_location((unsigned char*) j, (unsigned short) k);
+                            render_joint_from_vertex_location(((unsigned char*) u32_to_ptr(j)), (unsigned short) k);
                             break;
                     #endif
                     case SYS_MESSAGESIZE:
@@ -3552,7 +3552,7 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                         repeat(i, 15)
                         {
                             k = *((int*)(current_object_data+j));
-                            if(sdf_find_index_by_data((unsigned char*) k) == 65535)
+                            if(sdf_find_index_by_data(((unsigned char*) u32_to_ptr(k))) == 65535)
                             {
                                 log_message("ERROR:    No match found for RDY slot %d (%x == %u)", i, (current_object_data+j), k);
                             }
@@ -3749,7 +3749,7 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                             i = select_num;
                             break;
                         case SYS_MODELTEXFLAGSALPHA:
-                            call_address = get_start_of_triangles((unsigned char*) j, (unsigned short) k, (unsigned char) (k>>16));
+                            call_address = get_start_of_triangles(((unsigned char*) u32_to_ptr(j)), (unsigned short) k, (unsigned char) (k>>16));
                             i = 0;
                             if(call_address)
                             {
@@ -3799,10 +3799,10 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                         break;
                     #ifdef DEVTOOL
                         case SYS_MODELFRAMEBASEMODEL:
-                            i = render_change_frame_base_model((unsigned char*) j, (unsigned short) k, 65535);
+                            i = render_change_frame_base_model(((unsigned char*) u32_to_ptr(j)), (unsigned short) k, 65535);
                             break;
                         case SYS_MODELFRAMEOFFSETX:
-                            call_address = get_start_of_frame((unsigned char*) j, (unsigned short) k);
+                            call_address = get_start_of_frame(((unsigned char*) u32_to_ptr(j)), (unsigned short) k);
                             i = 0;
                             if(call_address)
                             {
@@ -3810,7 +3810,7 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                             }
                             break;
                         case SYS_MODELFRAMEOFFSETY:
-                            call_address = get_start_of_frame((unsigned char*) j, (unsigned short) k);
+                            call_address = get_start_of_frame(((unsigned char*) u32_to_ptr(j)), (unsigned short) k);
                             i = 0;
                             if(call_address)
                             {
@@ -3818,15 +3818,15 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                             }
                             break;
                         case SYS_MODELEXTERNALFILENAME:
-                            i = (signed int) render_get_set_external_linkage((unsigned char*) j, NULL);
+                            i = (signed int) render_get_set_external_linkage(((unsigned char*) u32_to_ptr(j)), NULL);
                             break;
                         case SYS_MODELSHADOWTEXTURE:
-                            call_address = (unsigned char*) j;
+                            call_address = ((unsigned char*) u32_to_ptr(j));
                             call_address += 6 + (ACTION_MAX<<1) + (k&3);
                             i = *call_address;
                             break;
                         case SYS_MODELSHADOWALPHA:
-                            call_address = get_start_of_frame_shadows((unsigned char*) j, (unsigned short) k);
+                            call_address = get_start_of_frame_shadows(((unsigned char*) u32_to_ptr(j)), (unsigned short) k);
                             i = 0;
                             if(call_address)
                             {
@@ -3848,7 +3848,7 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                             i = 0;
                             repeat(m, 4)
                             {
-                                call_address = get_start_of_triangles((unsigned char*) j, (unsigned short) k, (unsigned char) m);
+                                call_address = get_start_of_triangles(((unsigned char*) u32_to_ptr(j)), (unsigned short) k, (unsigned char) m);
                                 if(call_address)
                                 {
                                     if(*call_address)
@@ -3861,7 +3861,7 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                             break;
                         case SYS_MODELNUMCARTOONLINE:
                             i = 0;
-                            call_address = get_start_of_triangles((unsigned char*) j, (unsigned short) k, (unsigned char) 4);
+                            call_address = get_start_of_triangles(((unsigned char*) u32_to_ptr(j)), (unsigned short) k, (unsigned char) 4);
                             if(call_address)
                             {
                                 i = *((unsigned short*) call_address);
@@ -4229,7 +4229,7 @@ log_message("ERROR:  Membuffer MAPBUFFER requested...");
                             {
                                 i = room_select_list[room_select_num-2];
                                 k = room_select_list[room_select_num-1];
-                                i = room_srf_exterior_wall_flags((unsigned char*) j, (unsigned short) i, (unsigned short) k, FALSE, 0);
+                                i = room_srf_exterior_wall_flags(((unsigned char*) u32_to_ptr(j)), (unsigned short) i, (unsigned short) k, FALSE, 0);
                             }
                             break;
                         case SYS_ROOMGROUP:
@@ -4242,12 +4242,12 @@ log_message("ERROR:  Membuffer MAPBUFFER requested...");
                             }
                             else
                             {
-                                i = (int) global_room_active_object_data;
+                                i = (int) ptr_to_u32(global_room_active_object_data);
                             }
                             break;
                         case SYS_ROOMTEXTUREFLAGS:
                             // j is the srf file, k is the texture (0-31)...
-                            i = room_srf_textureflags((unsigned char*) j, (unsigned char) k, FALSE, 0);
+                            i = room_srf_textureflags(((unsigned char*) u32_to_ptr(j)), (unsigned char) k, FALSE, 0);
                             break;
                     #endif
                     case SYS_MOUSELASTOBJECT:
@@ -5247,9 +5247,9 @@ float_stack_head-=num_float_args;
                 // Inserts or removes data from a file (not a string)
 #ifdef DEVTOOL
                 pop_int_stack(j);                                       // Bytes to insert
-                pop_int_stack_cast(arg_address, unsigned char*);        // Data to insert
+                pop_int_stack_ptr(arg_address, unsigned char*);        // Data to insert
                 pop_int_stack(i);                                       // Offset into file
-                pop_int_stack_cast(call_address, unsigned char*);       // File data
+                pop_int_stack_ptr(call_address, unsigned char*);       // File data
                 call_address+=i;
                 push_int_stack(sdf_insert_data(call_address, arg_address, j));
 #endif
@@ -6500,7 +6500,7 @@ float_stack_head-=num_float_args;
                 break;
             case OPCODE_WINDOWEMACS:
 #ifdef DEVTOOL
-                pop_int_stack_cast(call_address, unsigned char*);       // file
+                pop_int_stack_ptr(call_address, unsigned char*);       // file
                 pop_int_stack(m);                                       // cursorx,cursory,scrolldown
                 pop_int_stack(k);                                       // h
                 pop_int_stack(i);                                       // w

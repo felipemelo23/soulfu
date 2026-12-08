@@ -597,6 +597,7 @@
 #define ITALIAN                     3
 #define GERMAN                      4
 #define POLISH                      5
+#define PORTUGUESE                  6
 
 
 // For WindowMegaImage
