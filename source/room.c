@@ -727,7 +727,7 @@ log_message("INFO:     Plopping pillar %d", i);
                     object_group_data[length-4] = '.';
                     if(model_data)
                     {
-                        model_data = (unsigned char*) sdf_read_unsigned_int(model_data);
+                        model_data = (unsigned char*) sdf_read_ptr(model_data);
 //log_message("INFO:     Plopping DDD model %d", i);
 
                         // Build the texture list...
@@ -1962,7 +1962,7 @@ void room_spawn_all(unsigned char* srf_file, unsigned short rotation, unsigned c
                         object_group_data[length-4] = '.';
                         if(script)
                         {
-                            script = (unsigned char*) sdf_read_unsigned_int(script);
+                            script = (unsigned char*) sdf_read_ptr(script);
                             global_spawn_team = object_group_data[14];
 
 
@@ -2034,7 +2034,7 @@ void room_spawn_all(unsigned char* srf_file, unsigned short rotation, unsigned c
                                     // Set the current frame to be the first frame of the stand action...
                                     if(type == CHARACTER)
                                     {
-                                        model_data = *((unsigned char**) (child_data+256));
+                                        model_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) (child_data+256))));
                                         if(model_data)
                                         {
                                             model_data+=6+(ACTION_STAND<<1);
@@ -2079,7 +2079,7 @@ void room_spawn_all(unsigned char* srf_file, unsigned short rotation, unsigned c
     script = sdf_find_filetype("CDOOR", SDF_FILE_IS_RUN);
     if(script)
     {
-        script = (unsigned char*) sdf_read_unsigned_int(script);
+        script = (unsigned char*) sdf_read_ptr(script);
         repeat(i, num_exterior_wall)
         {
             // Seed the random number generator...
@@ -2156,7 +2156,7 @@ void room_spawn_all(unsigned char* srf_file, unsigned short rotation, unsigned c
                     if(child_data)
                     {
                         // Set the current frame to be the first frame of the stand action...
-                        model_data = *((unsigned char**) (child_data+256));
+                        model_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) (child_data+256))));
                         if(model_data)
                         {
                             model_data+=6+(ACTION_STAND<<1);
@@ -2167,7 +2167,7 @@ void room_spawn_all(unsigned char* srf_file, unsigned short rotation, unsigned c
 
 
                         // Set the facing too...
-                        (*((unsigned short*) (child_data+56))) = ((unsigned short) (atan2(temp_xyz[Y], temp_xyz[X])*10430.37835047f)) + 16384;
+                        (*((unsigned short*) (child_data+56))) = ((unsigned short) (int) (atan2(temp_xyz[Y], temp_xyz[X])*10430.37835047f)) + 16384;
                     }
                 }
             }
@@ -2282,7 +2282,7 @@ void room_restock_monsters(unsigned char* srf_file, unsigned char* object_defeat
                         object_group_data[length-4] = '.';
                         if(script)
                         {
-                            script = (unsigned char*) sdf_read_unsigned_int(script);
+                            script = (unsigned char*) sdf_read_ptr(script);
                             if(type == CHARACTER && object_group_data[14] != TEAM_NEUTRAL && object_group_data[14] != TEAM_GOOD)
                             {
                                 if(object_defeated_list)
@@ -2393,7 +2393,7 @@ unsigned char room_uncompress(unsigned char* srf_file, unsigned char* destinatio
     // Copy all of the vertices that are in the .SRF file...
 //log_message("INFO:   Copying SRF vertices");
     write = destination_buffer+96;
-    *((unsigned int*) (destination_buffer+SRF_VERTEX_OFFSET)) = ((unsigned int) write)-((unsigned int)destination_buffer);
+    *((unsigned int*) (destination_buffer+SRF_VERTEX_OFFSET)) = (unsigned int) (write-destination_buffer);
     read = srf_file + sdf_read_unsigned_int(srf_file+SRF_VERTEX_OFFSET);  read+=2;  // Already know how many...
     num_write = write;  write+=2;     // Need to come back and write final number of vertices
     vertex_data = write;
@@ -2437,7 +2437,7 @@ unsigned char room_uncompress(unsigned char* srf_file, unsigned char* destinatio
 
     // Copy all of the tex vertices that are in the .SRF file...
 //log_message("INFO:   Copying SRF tex vertices");
-    *((unsigned int*) (destination_buffer+SRF_TEX_VERTEX_OFFSET)) = ((unsigned int) write)-((unsigned int)destination_buffer);
+    *((unsigned int*) (destination_buffer+SRF_TEX_VERTEX_OFFSET)) = (unsigned int) (write-destination_buffer);
     read = srf_file + sdf_read_unsigned_int(srf_file+SRF_TEX_VERTEX_OFFSET);  read+=2;  // Already know how many...
     num_write = write;  write+=2;     // Need to come back and write final number of tex vertices
     tex_vertex_data = write;
@@ -2480,7 +2480,7 @@ unsigned char room_uncompress(unsigned char* srf_file, unsigned char* destinatio
     // Copy all of the triangles from the .SRF file...  32 bytes per triangle (so we can use same stripper from old DDD code)
     // THIS IS NOT FINAL TRIANGLE STRIP DATA, AND DOESN'T MATCH FORMAT!!!
 //log_message("INFO:   Copying SRF triangles");
-    *((unsigned int*) (destination_buffer+SRF_TRIANGLE_OFFSET)) = ((unsigned int) write)-((unsigned int)destination_buffer);
+    *((unsigned int*) (destination_buffer+SRF_TRIANGLE_OFFSET)) = (unsigned int) (write-destination_buffer);
     read = srf_file + sdf_read_unsigned_int(srf_file+SRF_TRIANGLE_OFFSET);
     num_write = write;  write+=2;     // Need to come back and write final number of triangles
     triangle_data = write;
@@ -2828,7 +2828,7 @@ unsigned char room_uncompress(unsigned char* srf_file, unsigned char* destinatio
 
 
     // Fill in the texture data...
-    *((unsigned int*) (destination_buffer+SRF_TEXTURE_OFFSET)) = ((unsigned int) write)-((unsigned int)destination_buffer);
+    *((unsigned int*) (destination_buffer+SRF_TEXTURE_OFFSET)) = (unsigned int) (write-destination_buffer);
     read = srf_file + sdf_read_unsigned_int(srf_file+SRF_TEXTURE_OFFSET);
     texture_data = write;
     repeat(i, MAX_ROOM_TEXTURE)
@@ -2846,7 +2846,7 @@ unsigned char room_uncompress(unsigned char* srf_file, unsigned char* destinatio
     // Now write the heightmap data...
 //log_message("INFO:   Building the heightmap...");
     heightmap_data = (signed short*) write;
-    *((unsigned int*) (destination_buffer+SRF_HEIGHTMAP_OFFSET)) = ((unsigned int) write)-((unsigned int)destination_buffer);
+    *((unsigned int*) (destination_buffer+SRF_HEIGHTMAP_OFFSET)) = (unsigned int) (write-destination_buffer);
     room_heightmap_clear(heightmap_data);
     write += (ROOM_HEIGHTMAP_SIZE*ROOM_HEIGHTMAP_SIZE*2);
 
@@ -2901,7 +2901,7 @@ unsigned char room_uncompress(unsigned char* srf_file, unsigned char* destinatio
 
 
     // Copy waypoint information...
-    *((unsigned int*) (destination_buffer+SRF_WAYPOINT_OFFSET)) = ((unsigned int) write)-((unsigned int)destination_buffer);
+    *((unsigned int*) (destination_buffer+SRF_WAYPOINT_OFFSET)) = (unsigned int) (write-destination_buffer);
     read = srf_file + sdf_read_unsigned_int(srf_file+SRF_WAYPOINT_OFFSET);
     num_waypoint = *read;  read+=2;
     *(write) = num_waypoint;  write++;
@@ -2936,7 +2936,7 @@ unsigned char room_uncompress(unsigned char* srf_file, unsigned char* destinatio
 
 
     // Now generate all the volumetric edge line stuff (if we're doing pretty shadows)
-    *((unsigned int*) (destination_buffer+SRF_EDGE_LINE_OFFSET)) = ((unsigned int) write)-((unsigned int)destination_buffer);
+    *((unsigned int*) (destination_buffer+SRF_EDGE_LINE_OFFSET)) = (unsigned int) (write-destination_buffer);
     *((unsigned short*) write) = 0;
     if(volumetric_shadows_on)
     {
@@ -6203,7 +6203,7 @@ unsigned char room_find_wall_center(unsigned char* data, unsigned short rotation
             center_xyz[Z] *= 0.5f;
             center_xyz[X]+=(side_xy[X]*normal_add);
             center_xyz[Y]+=(side_xy[Y]*normal_add);
-            map_room_door_spin = ((unsigned short) (atan2(side_xy[Y], side_xy[X])*10430.37835047f)) + 32768;
+            map_room_door_spin = ((unsigned short) (int) (atan2(side_xy[Y], side_xy[X])*10430.37835047f)) + 32768;
             return TRUE;
         }
         center_xyz[X] += vertex_xyz[X];

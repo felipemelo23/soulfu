@@ -306,7 +306,7 @@ void character_collide_all()
                                                 if((check_data[78] == character_data[78] || check_data[78] == TEAM_NEUTRAL) && *((unsigned short*) (check_data+42)) == 0 && character_data[82] > 0 && check_data[82] > 0)
                                                 {
                                                     // Teams match...  Attach 'em and run their callbacks...
-                                                    mount_rdy_file = *((unsigned char**) (check_data+256));
+                                                    mount_rdy_file = ((unsigned char*) u32_to_ptr(*((unsigned int*) (check_data+256))));
                                                     if(mount_rdy_file && (check_data[65] < ACTION_KNOCK_OUT_BEGIN || check_data[65] > ACTION_KNOCK_OUT_END))
                                                     {
                                                         render_fill_temp_character_bone_number(mount_rdy_file);
@@ -376,7 +376,7 @@ void character_collide_all()
                                                 if((check_data[78] == character_data[78] || character_data[78] == TEAM_NEUTRAL) && *((unsigned short*) (character_data+42)) == 0 && character_data[82] > 0 && check_data[82] > 0)
                                                 {
                                                     // Teams match...  Attach 'em and run their callbacks...
-                                                    mount_rdy_file = *((unsigned char**) (character_data+256));
+                                                    mount_rdy_file = ((unsigned char*) u32_to_ptr(*((unsigned int*) (character_data+256))));
                                                     if(mount_rdy_file && (character_data[65] < ACTION_KNOCK_OUT_BEGIN || character_data[65] > ACTION_KNOCK_OUT_END))
                                                     {
                                                         render_fill_temp_character_bone_number(mount_rdy_file);
@@ -510,7 +510,7 @@ void character_shadow_draw_all()
                     scale = (MAX_SHADOW_DISTANCE-distance)/MAX_SHADOW_DISTANCE;
                     alpha = (unsigned char) (scale*255.0f);
                 }
-                render_rdy_character_shadow(*((unsigned char**) model_data), character_data, alpha, scale, z);
+                render_rdy_character_shadow(((unsigned char*) u32_to_ptr(*((unsigned int*) model_data))), character_data, alpha, scale, z);
             }
         }
     }
@@ -683,7 +683,7 @@ void character_draw_all(unsigned char after_water, unsigned char draw_only_doors
 
 
                     // Draw the base model...  (May just be bones)
-                    if(*((unsigned char**) model_data) != NULL)
+                    if(((unsigned char*) u32_to_ptr(*((unsigned int*) model_data))) != NULL)
                     {
                         onscreen_joint_active = TRUE;  // Figure out if all joints are onscreen before drawing...
                         onscreen_joint_character = i;
@@ -777,7 +777,7 @@ void character_draw_all(unsigned char after_water, unsigned char draw_only_doors
 
 
 
-                        render_rdy(*((unsigned char**) model_data), frame, WIN_3D_MODEL, (unsigned char**) (model_data+4), alpha, temp_character_bone_frame[i], petrify, eye_frame);
+                        render_rdy(((unsigned char*) u32_to_ptr(*((unsigned int*) model_data))), frame, WIN_3D_MODEL, (unsigned int*) (model_data+4), alpha, temp_character_bone_frame[i], petrify, eye_frame);
                         if(onscreen_joint_active)
                         {
                             // Character base model (bones) was onscreen...  Go ahead and actually draw the
@@ -791,9 +791,9 @@ void character_draw_all(unsigned char after_water, unsigned char draw_only_doors
                             frame = 0;
                             repeat(j, 7)
                             {
-                                if(*((unsigned char**) model_data) != NULL)
+                                if(((unsigned char*) u32_to_ptr(*((unsigned int*) model_data))) != NULL)
                                 {
-                                    render_rdy(*((unsigned char**) model_data), frame, WIN_3D_MODEL, (unsigned char**) (model_data+4), alpha, temp_character_bone_frame[i], petrify, eye_frame);
+                                    render_rdy(((unsigned char*) u32_to_ptr(*((unsigned int*) model_data))), frame, WIN_3D_MODEL, (unsigned int*) (model_data+4), alpha, temp_character_bone_frame[i], petrify, eye_frame);
                                 }
                                 model_data+=24;
                             }
@@ -802,9 +802,9 @@ void character_draw_all(unsigned char after_water, unsigned char draw_only_doors
                             // Draw the animated mouth...
                             frame = *((unsigned short*) (character_data + 184));
                             model_data+=24;
-                            if(*((unsigned char**) model_data) != NULL)
+                            if(((unsigned char*) u32_to_ptr(*((unsigned int*) model_data))) != NULL)
                             {
-                                render_rdy(*((unsigned char**) model_data), frame, WIN_3D_MODEL, (unsigned char**) (model_data+4), alpha, temp_character_bone_frame[i], petrify, eye_frame);
+                                render_rdy(((unsigned char*) u32_to_ptr(*((unsigned int*) model_data))), frame, WIN_3D_MODEL, (unsigned int*) (model_data+4), alpha, temp_character_bone_frame[i], petrify, eye_frame);
                             }
                             model_data-=24;
 
@@ -812,9 +812,9 @@ void character_draw_all(unsigned char after_water, unsigned char draw_only_doors
 
                             // Draw the animated eyes...
                             frame = *((unsigned short*) (character_data + 182));
-                            if(*((unsigned char**) model_data) != NULL)
+                            if(((unsigned char*) u32_to_ptr(*((unsigned int*) model_data))) != NULL)
                             {
-                                render_rdy(*((unsigned char**) model_data), frame, WIN_3D_MODEL, (unsigned char**) (model_data+4), alpha, temp_character_bone_frame[i], petrify, eye_frame);
+                                render_rdy(((unsigned char*) u32_to_ptr(*((unsigned int*) model_data))), frame, WIN_3D_MODEL, (unsigned int*) (model_data+4), alpha, temp_character_bone_frame[i], petrify, eye_frame);
                             }
                             model_data+=48;
 
@@ -825,7 +825,7 @@ void character_draw_all(unsigned char after_water, unsigned char draw_only_doors
                             model_data+=24;
                             repeat(j, 4)
                             {
-                                if((*((unsigned char**) model_data)) != NULL && temp_character_bone_number[j+1] < 255)
+                                if((((unsigned char*) u32_to_ptr(*((unsigned int*) model_data)))) != NULL && temp_character_bone_number[j+1] < 255)
                                 {
                                     // Hand held weapons have 3 frames...  (should be 3 independent base models...)
                                     //    Frame 0 is when holstered.
@@ -848,8 +848,8 @@ void character_draw_all(unsigned char after_water, unsigned char draw_only_doors
 
 
                                     script_matrix_good_bone(temp_character_bone_number[j+1], temp_character_bone_frame[i], character_data);
-                                    render_generate_model_world_data(*((unsigned char**) model_data), frame, script_matrix, fourthbuffer);  // Generate new bone frame in fourthbuffer
-                                    render_rdy(*((unsigned char**) model_data), frame, WIN_3D_MODEL, (unsigned char**) (model_data+4), alpha, fourthbuffer, petrify, 0);
+                                    render_generate_model_world_data(((unsigned char*) u32_to_ptr(*((unsigned int*) model_data))), frame, script_matrix, fourthbuffer);  // Generate new bone frame in fourthbuffer
+                                    render_rdy(((unsigned char*) u32_to_ptr(*((unsigned int*) model_data))), frame, WIN_3D_MODEL, (unsigned int*) (model_data+4), alpha, fourthbuffer, petrify, 0);
                                 }
                                 model_data+=24;
                             }
@@ -1009,7 +1009,7 @@ void character_update_all()
                 // Do we have a valid eye model?  Do simple eye quad style animation (standard type)
                 // if the eye model only has 1 frame, or if there isn't a model...
                 frame = *((unsigned short*) (character_data + 182));
-                data = (*((unsigned char**) (character_data+448)));
+                data = (((unsigned char*) u32_to_ptr(*((unsigned int*) (character_data+448)))));
                 eye_model_valid = FALSE;
                 if(data)
                 {
@@ -1032,8 +1032,8 @@ void character_update_all()
                     data+=(num_base_model*20*DETAIL_LEVEL_MAX);
                     if(frame < (num_bone_frame-1))
                     {
-                        next_frame_data = *((unsigned char**) (data+((frame+1)<<2)));
-                        data =  *((unsigned char**) (data+(frame<<2)));
+                        next_frame_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+((frame+1)<<2)))));
+                        data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(frame<<2)))));
                         action = *data;
                         next_action = *next_frame_data;
                         // Eye action animation
@@ -1102,7 +1102,7 @@ void character_update_all()
             if(character_data[187] != 0)
             {
                 frame = *((unsigned short*) (character_data + 184));
-                data = (*((unsigned char**) (character_data+472)));
+                data = (((unsigned char*) u32_to_ptr(*((unsigned int*) (character_data+472)))));
                 if(data)
                 {
                     data+=3;
@@ -1114,8 +1114,8 @@ void character_update_all()
                     data+=(num_base_model*20*DETAIL_LEVEL_MAX);
                     if(frame < (num_bone_frame-1))
                     {
-                        next_frame_data = *((unsigned char**) (data+((frame+1)<<2)));
-                        data =  *((unsigned char**) (data+(frame<<2)));
+                        next_frame_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+((frame+1)<<2)))));
+                        data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(frame<<2)))));
                         action = *data;
                         next_action = *next_frame_data;
                         // Mouth action animation
@@ -1185,7 +1185,7 @@ void character_update_all()
             while(skip > 0)
             {
                 frame = *((unsigned short*) (character_data + 178));
-                data = (*((unsigned char**) (character_data+256)))+3;
+                data = (((unsigned char*) u32_to_ptr(*((unsigned int*) (character_data+256)))))+3;
                 num_base_model = *data;  data++;
                 num_bone_frame = *((unsigned short*) data); data+=2;
                 action_first_frame = (unsigned short*) data;
@@ -1194,15 +1194,15 @@ void character_update_all()
                 data+=(num_base_model*20*DETAIL_LEVEL_MAX);
                 if(frame < (num_bone_frame-1))
                 {
-                    next_frame_data = *((unsigned char**) (data+((frame+1)<<2)));
-                    data =  *((unsigned char**) (data+(frame<<2)));
+                    next_frame_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+((frame+1)<<2)))));
+                    data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(frame<<2)))));
                 }
                 else
                 {
-                    next_frame_data = *((unsigned char**) (data));
+                    next_frame_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) (data))));
                     if(frame < num_bone_frame)
                     {
-                        data = *((unsigned char**) (data+(frame<<2)));
+                        data = ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(frame<<2)))));
                     }
                     else
                     {
@@ -1493,7 +1493,7 @@ void character_update_all()
 // !!!BAD!!!
 // !!!BAD!!!  Get rid of atan()...  Maybe do every 16 frames or so (save desired facing in character data)...  Maybe some lookup thing...
 // !!!BAD!!!
-                        desired_facing = (unsigned short) (((float) atan2(y, x)) * (65535.0f / (2.0f*PI)));
+                        desired_facing = (unsigned short) (int) (((float) atan2(y, x)) * (65535.0f / (2.0f*PI)));
                         current_facing = *((unsigned short*) (character_data+56));
                         spin_rate = *((unsigned short*) (character_data+58));
                         spin_difference = desired_facing - current_facing;
@@ -2437,7 +2437,7 @@ void character_bone_frame_all()
         {
             character_data = main_character_data[i];
             model_data=character_data+256;
-            if(*((unsigned char**) model_data) != NULL)
+            if(((unsigned char*) u32_to_ptr(*((unsigned int*) model_data))) != NULL)
             {
                 mount_data = NULL;
                 mount = *((unsigned short*) (character_data+164));
@@ -2468,7 +2468,7 @@ void character_bone_frame_all()
                     // Generate the bone frame data...
                     frame = *((unsigned short*) (character_data + 178));
                     temp_character_bone_frame[i] = place_to_stick_bone_frame;
-                    place_to_stick_bone_frame = render_generate_model_world_data(*((unsigned char**) model_data), frame, script_matrix, place_to_stick_bone_frame);
+                    place_to_stick_bone_frame = render_generate_model_world_data(((unsigned char*) u32_to_ptr(*((unsigned int*) model_data))), frame, script_matrix, place_to_stick_bone_frame);
                 }
             }
         }
@@ -2480,7 +2480,7 @@ void character_bone_frame_all()
         {
             character_data = main_character_data[i];
             model_data=character_data+256;
-            if(*((unsigned char**) model_data) != NULL)
+            if(((unsigned char*) u32_to_ptr(*((unsigned int*) model_data))) != NULL)
             {
                 mount_data = NULL;
                 mount = *((unsigned short*) (character_data+164));
@@ -2522,7 +2522,7 @@ void character_bone_frame_all()
                     // Generate the bone frame data...
                     frame = *((unsigned short*) (character_data + 178));
                     temp_character_bone_frame[i] = place_to_stick_bone_frame;
-                    place_to_stick_bone_frame = render_generate_model_world_data(*((unsigned char**) model_data), frame, script_matrix, place_to_stick_bone_frame);
+                    place_to_stick_bone_frame = render_generate_model_world_data(((unsigned char*) u32_to_ptr(*((unsigned int*) model_data))), frame, script_matrix, place_to_stick_bone_frame);
                 }
             }
         }

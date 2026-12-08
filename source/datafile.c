@@ -246,7 +246,7 @@ void sdf_unload(void)
             flags = *(index+4);
             if((flags & 15) != SDF_FILE_IS_UNUSED)
             {
-                memory = (unsigned char*) sdf_read_unsigned_int(index);
+                memory = (unsigned char*) sdf_read_ptr(index);
                 free(memory);
             }
         }
@@ -446,7 +446,7 @@ signed char sdf_load(const char *datafile)
 
 
                   // Replace the 4 byte location offset with an actual address
-                  sdf_write_unsigned_int(index, ((unsigned int) filedata));
+                  sdf_write_ptr(index, filedata);
                 }
                 else
                 {
@@ -681,7 +681,7 @@ signed char sdf_delete_file(char* filename)
     if(index != NULL)
     {
         // Free up the file's memory block
-        memory = (unsigned char*) sdf_read_unsigned_int(index);
+        memory = (unsigned char*) sdf_read_ptr(index);
         free(memory);
 
 
@@ -826,7 +826,7 @@ signed char sdf_add_file(char* sdf_filename, char* input_filename)
                         index = sdf_get_new_index();
 
                         // Fill in the data
-                        sdf_write_unsigned_int(index, (unsigned int) memory);
+                        sdf_write_ptr(index, memory);
                         sdf_write_unsigned_int(index+4, filesize);
                         *(index+4) = filetype | SDF_FLAG_WAS_UPDATED;
                         repeat(j, 8) { *(index+8+j) = 0; }
@@ -1028,17 +1028,17 @@ signed char sdf_save(char* filename)
 
                     repeat(j, size)
                     {
-                        ((unsigned char*) offset)[j] += OBFUSCATED;
+                        u32p(offset)[j] += OBFUSCATED;
                     }
 
 
                     // Write the data
-                    fwrite((unsigned char*) offset, 1, size, openfile);
+                    fwrite(u32p(offset), 1, size, openfile);
 
 
                     repeat(j, size)
                     {
-                        ((unsigned char*) offset)[j] -= OBFUSCATED;
+                        u32p(offset)[j] -= OBFUSCATED;
                     }
                 }
             }
@@ -1139,7 +1139,7 @@ signed char sdf_export_file(char* filename, char* filename_path)
             // Get the size and data location
             file_type = (*(read+4)) & 15;
             size = sdf_read_unsigned_int(read+4) & 0x00FFFFFF;
-            read = (unsigned char*) sdf_read_unsigned_int(read);
+            read = (unsigned char*) sdf_read_ptr(read);
 
 
             #ifdef EXPORTRDYASDDD
@@ -1176,7 +1176,7 @@ signed char sdf_export_file(char* filename, char* filename_path)
                     {
                         repeat(j, num_base_model)
                         {
-                            data_temp = *((unsigned char**) data_index_list);  data_index_list += 20;
+                            data_temp = ((unsigned char*) u32_to_ptr(*((unsigned int*) data_index_list)));  data_index_list += 20;
                             num_vertex = *((unsigned short*) data_temp);  data_temp+= 8;
 #ifdef TELL_ME_ABOUT_EXPORT
     log_message("INFO:   Num vertex = %d", num_vertex);
@@ -1205,14 +1205,14 @@ signed char sdf_export_file(char* filename, char* filename_path)
                     repeat(i, num_bone_frame)
                     {
                         // Find out how many joints in the base model for this frame...
-                        data_temp = *((unsigned char**) data_index_list);
+                        data_temp = ((unsigned char*) u32_to_ptr(*((unsigned int*) data_index_list)));
                         base_model = *(data_temp+2);
-                        data_temp = *((unsigned char**) (data_index_list_start+(base_model*20)));
+                        data_temp = ((unsigned char*) u32_to_ptr(*((unsigned int*) (data_index_list_start+(base_model*20)))));
                         data_temp+=4;
                         num_joint = *((unsigned short*) data_temp);
                         data_temp+=2;
                         num_bone = *((unsigned short*) data_temp);
-                        data_temp = *((unsigned char**) data_index_list);  data_index_list += 4;
+                        data_temp = ((unsigned char*) u32_to_ptr(*((unsigned int*) data_index_list)));  data_index_list += 4;
                         data_temp += (num_bone*24)+11;
                         repeat(j, num_joint)
                         {
@@ -1340,7 +1340,7 @@ signed char sdf_export_file(char* filename, char* filename_path)
                     repeat(i, num_base_model)
                     {
 //log_message("INFO:     Reading base model indices");
-                        data_temp = *((unsigned char**) read);  read += 20;
+                        data_temp = ((unsigned char*) u32_to_ptr(*((unsigned int*) read)));  read += 20;
 //log_message("INFO:     data_temp = %u", data_temp);
                         num_vertex = *((unsigned short*) data_temp);  data_temp+=2;
                         num_tex_vertex = *((unsigned short*) data_temp);  data_temp+=2;
@@ -1439,7 +1439,7 @@ signed char sdf_export_file(char* filename, char* filename_path)
                     // Jump to first frame of animation
                     if(!(flags & DDD_EXTERNAL_BONE_FRAMES))
                     {
-                        data_temp = *((unsigned char**) read);
+                        data_temp = ((unsigned char*) u32_to_ptr(*((unsigned int*) read)));
                         repeat(i, num_bone_frame)
                         {
                             SPIT_UNSIGNED_CHAR(*data_temp);  data_temp++;
@@ -1452,7 +1452,7 @@ signed char sdf_export_file(char* filename, char* filename_path)
                             SPIT_UNSIGNED_SHORT(k);
 
                             data_other = data_index_list + (base_model*20);
-                            data_other = *((unsigned char**) data_other);
+                            data_other = ((unsigned char*) u32_to_ptr(*((unsigned int*) data_other)));
                             data_other += 4;
                             num_joint = *((unsigned short*) data_other);  data_other+=2;
                             num_bone = *((unsigned short*) data_other);
@@ -1674,7 +1674,7 @@ signed char sdf_open(char* filename)
     if(sdf_read_file)
     {
         sdf_read_remaining = sdf_read_unsigned_int(sdf_read_file+4) & 0x00FFFFFF;
-        sdf_read_file = (unsigned char*) sdf_read_unsigned_int(sdf_read_file);
+        sdf_read_file = (unsigned char*) sdf_read_ptr(sdf_read_file);
         return TRUE;
     }
     return FALSE;
@@ -2065,7 +2065,7 @@ int sdf_find_index_by_data(unsigned char* file_start)
 
         if(SDF_FILE_IS_UNUSED != (*(index+4)&15))
         {
-            index = (unsigned char*) sdf_read_unsigned_int(index);
+            index = (unsigned char*) sdf_read_ptr(index);
             if(index == file_start)
             {
                 return i;
@@ -2100,7 +2100,7 @@ unsigned short sdf_find_filetype_index(unsigned char* filedata, unsigned char fi
         if(filetype == ((*(index+4))&15)  )
         {
             // Types match, but does the file data?
-            search_filedata = (unsigned char*) sdf_read_unsigned_int(index);
+            search_filedata = (unsigned char*) sdf_read_ptr(index);
             if(search_filedata == filedata)
             {
                 // Looks like we found our file...
@@ -2140,7 +2140,7 @@ unsigned char* sdf_resolve_filetype_index(unsigned short filetype_index, unsigne
                 if(filetype_index == search_index)
                 {
                     // Yup it is...
-                    search_filedata = (unsigned char*) sdf_read_unsigned_int(index);
+                    search_filedata = (unsigned char*) sdf_read_ptr(index);
                     return search_filedata;
                 }
                 search_index++;

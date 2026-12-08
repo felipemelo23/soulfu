@@ -818,6 +818,12 @@ void emacs_paste(unsigned char* call_address)
     A = (B) int_stack[int_stack_head];                                  \
 }
 
+#define pop_int_stack_ptr(A, B)                                         \
+{                                                                       \
+    int_stack_head--;                                                   \
+    A = (B) u32_to_ptr((unsigned int) int_stack[int_stack_head]);       \
+}
+
 //-----------------------------------------------------------------------------------------------
 #define get_nopop_int_stack(A)  { A = int_stack[(unsigned char) (int_stack_head-1)]; }
 #define operate_int_stack(A, B) { int_stack[(unsigned char) (int_stack_head-1)] = int_stack[(unsigned char) (int_stack_head-1)] A B; }
@@ -905,17 +911,17 @@ void script_matrix_good_bone(unsigned char bone, unsigned char* data_start, unsi
 
 
     // Figure out how many bones we have, and what the joints are for our bone...
-    data = *((unsigned char**) (data+256));  // Data is now start of character's model data...
+    data = ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+256))));  // Data is now start of character's model data...
 
 
     // Go to base model 0...  Count bones of that one...
     data+=6;
     data+=(ACTION_MAX<<1);
     data+=(MAX_DDD_SHADOW_TEXTURE);
-    base_model_data = (*((unsigned char**) data))+6;
+    base_model_data = (((unsigned char*) u32_to_ptr(*((unsigned int*) data))))+6;
     num_bone = *((unsigned short*) base_model_data); base_model_data+=2;
     if(bone > num_bone) bone = 0;
-    data = (*((unsigned char**) (data+16)));  // Bone data...
+    data = (((unsigned char*) u32_to_ptr(*((unsigned int*) (data+16)))));  // Bone data...
     data = data+(bone<<3)+bone+1;
     joint[0] = *((unsigned short*) data);  data+=2;
     joint[1] = *((unsigned short*) data);
@@ -1097,7 +1103,7 @@ signed char run_script(unsigned char* address, unsigned char* file_start, unsign
                         break;
                     case 160:
                         // It's a property...  Get our memory address from the variable...
-                        arg_address = (unsigned char*) int_variable[opcode&(MAX_VARIABLE-1)];
+                        arg_address = u32p(int_variable[opcode&(MAX_VARIABLE-1)]);
 
                         // Then get the property number from the extension...
                         opcode = *address;
@@ -1125,7 +1131,7 @@ signed char run_script(unsigned char* address, unsigned char* file_start, unsign
                                 break;
                             case VAR_STRING:
                                 // Copy up to 15 bytes from a string token/variable
-                                call_address = (unsigned char*) i;
+                                call_address = ((unsigned char*) u32_to_ptr(i));
 
 
                                 // Now read the values...
@@ -1141,7 +1147,7 @@ signed char run_script(unsigned char* address, unsigned char* file_start, unsign
                                 break;
                             case VAR_TEXT:
                                 // Copy up to 63 bytes from a string token/variable
-                                call_address = (unsigned char*) i;
+                                call_address = ((unsigned char*) u32_to_ptr(i));
 
                                 // Now read the values...
                                 i = 0;
@@ -1202,7 +1208,7 @@ signed char run_script(unsigned char* address, unsigned char* file_start, unsign
                         break;
                     case 160:
                         // It's a property...  Get our memory address from the variable...
-                        arg_address = (unsigned char*) int_variable[opcode&(MAX_VARIABLE-1)];
+                        arg_address = u32p(int_variable[opcode&(MAX_VARIABLE-1)]);
 
                         // Then get the property number from the extension...
                         opcode = *address;
@@ -1260,7 +1266,7 @@ signed char run_script(unsigned char* address, unsigned char* file_start, unsign
                         break;
                     case 160:
                         // It's a property...  Get our memory address from the variable...
-                        arg_address = (unsigned char*) int_variable[opcode&(MAX_VARIABLE-1)];
+                        arg_address = u32p(int_variable[opcode&(MAX_VARIABLE-1)]);
 
                         // Then get the property number from the extension...
                         opcode = *address;
@@ -1383,20 +1389,20 @@ signed char run_script(unsigned char* address, unsigned char* file_start, unsign
                 break;
             case OPCODE_LOCALMESSAGE:
                 // Spits a string into the message buffer...
-                pop_int_stack_cast(call_address, unsigned char*);  // Message string
-                pop_int_stack_cast(arg_address, unsigned char*);  // Speaker name string
+                pop_int_stack_ptr(call_address, unsigned char*);  // Message string
+                pop_int_stack_ptr(arg_address, unsigned char*);  // Speaker name string
                 message_add(call_address, arg_address, FALSE);  // No sanitize...
                 push_int_stack(TRUE);
                 break;
             case OPCODE_LOGMESSAGE:
                 // Spits a string into the log file
-                pop_int_stack_cast(call_address, unsigned char*);  // String
+                pop_int_stack_ptr(call_address, unsigned char*);  // String
                 log_message("%s", call_address);
                 push_int_stack(TRUE);
                 break;
             case OPCODE_FINDSELF:
                 // Returns the address of the current object...  For property addressing...
-                push_int_stack((int) current_object_data);
+                push_int_stack((int) ptr_to_u32(current_object_data));
                 break;
             case OPCODE_SYSTEMSET:
                 // Write data to special system values
@@ -1494,7 +1500,7 @@ signed char run_script(unsigned char* address, unsigned char* file_start, unsign
                         else user_language_phrases = 0;
                         break;
                     case SYS_LANGUAGEFILE:
-                        if(j < LANGUAGE_MAX) language_file[j] = (unsigned char*) m;
+                        if(j < LANGUAGE_MAX) language_file[j] = ((unsigned char*) u32_to_ptr(m));
                         break;
                     case SYS_QUITGAME:
                         quitgame = (unsigned char) m;
@@ -2104,11 +2110,11 @@ log_message("INFO:   Starting game");
                         {
                             if(j)
                             {
-                                texture_shimmer[k] = *((unsigned int*) (m+2));
+                                texture_shimmer[k] = *(((unsigned int*) u32_to_ptr(m+2)));
                             }
                             else
                             {
-                                texture_water[k] = *((unsigned int*) (m+2));
+                                texture_water[k] = *(((unsigned int*) u32_to_ptr(m+2)));
                             }
                         }
                         break;
@@ -2166,21 +2172,21 @@ log_message("ERROR:  SYS_PLAYERCONTROLHANDLED Called...");
                         // j is the item type index number...
                         // m is the script file (.RUN)...
                         j = (j%MAX_ITEM_TYPE);
-                        item_type_script[j] = (unsigned char*) m;
+                        item_type_script[j] = ((unsigned char*) u32_to_ptr(m));
                         break;
                     case SYS_ITEMREGISTRYICON:
                         // Registers a new item's icon...
                         // j is the item type index number...
                         // m is the image file (.RGB)...
                         j = (j%MAX_ITEM_TYPE);
-                        item_type_icon[j] = (unsigned char*) m;
+                        item_type_icon[j] = ((unsigned char*) u32_to_ptr(m));
                         break;
                     case SYS_ITEMREGISTRYOVERLAY:
                         // Registers a new item's icon overlay...
                         // j is the item type index number...
                         // m is the image file (.RGB)...
                         j = (j%MAX_ITEM_TYPE);
-                        item_type_overlay[j] = (unsigned char*) m;
+                        item_type_overlay[j] = ((unsigned char*) u32_to_ptr(m));
                         break;
                     case SYS_ITEMREGISTRYPRICE:
                         // Registers a new item's shop price...
@@ -2392,12 +2398,12 @@ log_message("ERROR:  SYS_PLAYERCONTROLHANDLED Called...");
                         if(m > -1 && m < num_map_room)
                         {
                             // Actual room...
-                            room_uncompress((unsigned char*) j, roombuffer, (unsigned char*) k, *((unsigned short*) (map_room_data[m]+8)), (map_room_data[m]+24), (map_room_data[m]+32), map_room_data[m][30], map_room_data[m][10], map_room_data[m][10]);
+                            room_uncompress(((unsigned char*) u32_to_ptr(j)), roombuffer, ((unsigned char*) u32_to_ptr(k)), *((unsigned short*) (map_room_data[m]+8)), (map_room_data[m]+24), (map_room_data[m]+32), map_room_data[m][30], map_room_data[m][10], map_room_data[m][10]);
                         }
                         else
                         {
                             // Test room...
-                            room_uncompress((unsigned char*) j, roombuffer, (unsigned char*) k, 0, NULL, NULL, 0, 0, global_room_active_group);
+                            room_uncompress(((unsigned char*) u32_to_ptr(j)), roombuffer, ((unsigned char*) u32_to_ptr(k)), 0, NULL, NULL, 0, 0, global_room_active_group);
                         }
                         arg_address = current_object_data;                      // Backup...
                         j = current_object_item;                                // Backup...
@@ -2634,7 +2640,7 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                     #endif
                     case SYS_MOUSETEXT:
                         // m is a pointer to a text string...
-                        strcpy(mouse_text, (unsigned char*) m);
+                        strcpy(mouse_text, ((unsigned char*) u32_to_ptr(m)));
                         break;
                     case SYS_BUMPABORT:
                         // Stops the hard coded collision stuff after a collision event...
@@ -2702,12 +2708,12 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                         fast_function_found = FALSE;
                         if(m < (MAX_FAST_FUNCTION<<1))
                         {
-                            if(((unsigned char*) j) != NULL && ((unsigned char*) k) != NULL)
+                            if((((unsigned char*) u32_to_ptr(j))) != NULL && (((unsigned char*) u32_to_ptr(k))) != NULL)
                             {
                                 call_address = current_object_data;
                                 script_temp_i = current_object_item;
                                 looking_for_fast_function = TRUE;
-                                fast_run_script(((unsigned char*) k), m, ((unsigned char*) j));
+                                fast_run_script((((unsigned char*) u32_to_ptr(k))), m, (((unsigned char*) u32_to_ptr(j))));
                                 current_object_data = call_address;
                                 current_object_item = script_temp_i;
                             }
@@ -2769,7 +2775,7 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                         break;
                     case SYS_SANDTEXTURE:
                         // m is the RGB file
-                        texture_sand = *((unsigned int*) (m+2));
+                        texture_sand = *(((unsigned int*) u32_to_ptr(m+2)));
                         break;
                     case SYS_PAYINGCUSTOMER:
                         // m is either TRUE or FALSE
@@ -2778,7 +2784,7 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                     case SYS_FILESETFLAG:
                         // j is the file name string (like "WROOMER.SRC" or something)
                         // m is the flag to set (like SDF_FLAG_WAS_UPDATED or something)
-                        sdf_flag_set((unsigned char*) j, (unsigned char) m);
+                        sdf_flag_set(((unsigned char*) u32_to_ptr(j)), (unsigned char) m);
                         break;
                     case SYS_ENCHANTCURSOR:
                         // This function is called by an enchantment item script to setup the mouse
@@ -2798,9 +2804,9 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                                 {
                                     if(player_device_type[k] && local_player_character[k] < MAX_CHARACTER)
                                     {
-                                        if(main_character_data[local_player_character[k]] == ((unsigned char*) m))
+                                        if(main_character_data[local_player_character[k]] == (((unsigned char*) u32_to_ptr(m))))
                                         {
-                                            if(*((unsigned short*)(m+176)) == 0)
+                                            if(*(((unsigned short*) u32_to_ptr(m+176))) == 0)
                                             {
                                                 i = local_player_character[k];
                                                 k = MAX_LOCAL_PLAYER;
@@ -2809,10 +2815,10 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                                         else
                                         {
                                             // Check for local helper...
-                                            if(*((unsigned short*) (m + 76)) == local_player_character[k])
+                                            if(*(((unsigned short*) u32_to_ptr(m+76))) == local_player_character[k])
                                             {
                                                 // The given character data is owned by this player (k)...
-                                                i = (((unsigned char*) m)-main_character_data[0])/CHARACTER_SIZE;
+                                                i = ((((unsigned char*) u32_to_ptr(m)))-main_character_data[0])/CHARACTER_SIZE;
                                                 k = MAX_LOCAL_PLAYER;
                                             }
                                         }
@@ -2839,14 +2845,14 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                                 {
                                     // The given pointer is a reference to a non-player-character's data...
                                     // Use the AI's self.target as the target and use right away...
-                                    if(((unsigned char*) m) >= main_character_data[0] && ((unsigned char*) m) <= main_character_data[MAX_CHARACTER-1])
+                                    if((((unsigned char*) u32_to_ptr(m))) >= main_character_data[0] && (((unsigned char*) u32_to_ptr(m))) <= main_character_data[MAX_CHARACTER-1])
                                     {
                                         script_temp_i = enchant_cursor_character;
                                         script_temp_j = enchant_cursor_itemindex;
-                                        enchant_cursor_character = (((unsigned char*) m)-main_character_data[0])/CHARACTER_SIZE;
+                                        enchant_cursor_character = ((((unsigned char*) u32_to_ptr(m)))-main_character_data[0])/CHARACTER_SIZE;
                                         enchant_cursor_character = enchant_cursor_character & (MAX_CHARACTER-1);
                                         enchant_cursor_itemindex = global_item_index;
-                                        enchant_cursor_target = *((unsigned short*) (m+62));
+                                        enchant_cursor_target = *(((unsigned short*) u32_to_ptr(m+62)));
                                         enchant_cursor_target_item = 0;
                                         call_enchantment_function();
                                         enchant_cursor_itemindex = script_temp_j;
@@ -2886,7 +2892,7 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                         // k is the parameter to set, m is its value...
                         if(k == MAP_ROOM_SRF)
                         {
-                            map_add_srf_file = (unsigned char*) m;
+                            map_add_srf_file = ((unsigned char*) u32_to_ptr(m));
                         }
                         if(k == MAP_ROOM_X)
                         {
@@ -3121,7 +3127,7 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                         // k is the texture to set, m is a pointer to the RGB file thing...
                         // If j is TRUE it means we're doing textures for WROOMER...  DEVTOOL stuff...
                         k = k&31;
-                        call_address = (unsigned char*) m;
+                        call_address = ((unsigned char*) u32_to_ptr(m));
                         if(call_address != NULL)
                         {
                             call_address+=2;
@@ -3191,7 +3197,7 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                         {
                             if(!(map_room_data[m][13] & MAP_ROOM_FLAG_BOSS))
                             {
-                                room_restock_monsters(*((unsigned char**) map_room_data[m]), (map_room_data[m]+32), map_room_data[m][30], map_room_data[m][10], map_room_data[m][10]);
+                                room_restock_monsters(((unsigned char*) u32_to_ptr(*((unsigned int*) map_room_data[m]))), (map_room_data[m]+32), map_room_data[m][30], map_room_data[m][10], map_room_data[m][10]);
                             }
                         }
                         break;
@@ -3226,7 +3232,7 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                             repeat(i, num_map_room)
                             {
                                 fprintf(savelog,"Saving room %d:\n", i);
-                                file_index = sdf_find_index_by_data((*((unsigned char**) (map_room_data[i]))));
+                                file_index = sdf_find_index_by_data((((unsigned char*) u32_to_ptr(*((unsigned int*) (map_room_data[i]))))));
                                 if(file_index != 65535)
                                 {
                                     fprintf(savelog,"   SRF FILE INDEX: %d\n", file_index);
@@ -3290,7 +3296,7 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                                 {
                                     if(*((unsigned int*) (main_particle_data[i]+k)) != 0)
                                     {
-                                        file_index = sdf_find_index_by_data((*((unsigned char**) (main_particle_data[i]+k))));
+                                        file_index = sdf_find_index_by_data((((unsigned char*) u32_to_ptr(*((unsigned int*) (main_particle_data[i]+k))))));
                                         if(file_index != 65535)
                                         {
                                             //fprintf(savelog,"   IMAGE%d FILE INDEX: %d\n", j+1, file_index);
@@ -3417,10 +3423,9 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                                 {
                                     strcat(file_name, ".SRF");
                                     fprintf(savelog,"   SRF FILE NAME: %s\n", file_name);
-                                    srf_file_pointer = (unsigned int) sdf_find_index(file_name);
-                                    srf_file_pointer = sdf_read_unsigned_int((unsigned char*) srf_file_pointer);
-                                    (*((unsigned char**) (map_room_data[i]+0))) = (unsigned char*) srf_file_pointer;
-                                    file_index = sdf_find_index_by_data((*((unsigned char**) (map_room_data[i]+0))));
+                                    srf_file_pointer = sdf_read_unsigned_int(sdf_find_index(file_name));
+                                    *((unsigned int*) (map_room_data[i]+0)) = srf_file_pointer;
+                                    file_index = sdf_find_index_by_data((((unsigned char*) u32_to_ptr(*((unsigned int*) (map_room_data[i]+0))))));
                                     if(file_index != 65535)
                                     {
                                         fprintf(savelog,"   SRF FILE INDEX: %d\n", file_index);
@@ -3452,13 +3457,13 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                                 index = sdf_find_filetype(main_character_script_name[i], SDF_FILE_IS_RUN);
                                 if(index)
                                 {
-                                    main_character_script_start[i] = (unsigned char*) sdf_read_unsigned_int(index);
+                                    main_character_script_start[i] = (unsigned char*) sdf_read_ptr(index);
 
                                     // Clear out model assigns...
                                     x = 256;
                                     while(x < 616)
                                     {
-                                        *((unsigned char**)(main_character_data[i]+x)) = NULL;
+                                        *((unsigned int*) (main_character_data[i]+x)) = ptr_to_u32(NULL);
                                         x+=24;
                                     }
 
@@ -3499,7 +3504,7 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                                     index = sdf_find_filetype(file_name, SDF_FILE_IS_RGB);
                                     if(index)
                                     {
-                                        *((unsigned int**) (main_particle_data[i]+44)) = (unsigned int*) sdf_read_unsigned_int(index);
+                                        *((unsigned int*) (main_particle_data[i]+44)) = ptr_to_u32((unsigned int*) sdf_read_ptr(index));
                                     }
                                 }
 
@@ -3510,7 +3515,7 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                                     index = sdf_find_filetype(file_name2, SDF_FILE_IS_RGB);
                                     if(index)
                                     {
-                                        *((unsigned int**) (main_particle_data[i]+68)) = (unsigned int*) sdf_read_unsigned_int(index);
+                                        *((unsigned int*) (main_particle_data[i]+68)) = ptr_to_u32((unsigned int*) sdf_read_ptr(index));
                                     }
                                 }
 
@@ -3520,7 +3525,7 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                                 index = sdf_find_filetype(main_particle_script_name[i], SDF_FILE_IS_RUN);
                                 if(index)
                                 {
-                                    main_particle_script_start[i] = (unsigned char*) sdf_read_unsigned_int(index);
+                                    main_particle_script_start[i] = (unsigned char*) sdf_read_ptr(index);
                                 }
                             }
 
@@ -3622,7 +3627,7 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                         i = master_music_volume;
                         break;
                     case SYS_MESSAGE:
-                        i = (signed int) (message_get(j));
+                        i = (signed int) ptr_to_u32(message_get(j));
                         break;
                     case SYS_USERLANGUAGE:
                         i = user_language;
@@ -3647,17 +3652,17 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                                     system_file_name[i] = sdf_extension[opcode][k];
                                     i++;
                                 }
-                                i = (int) system_file_name;
+                                i = (int) ptr_to_u32(system_file_name);
                             }
                             else
                             {
-                                i = (int) unused_file_name;
+                                i = (int) ptr_to_u32(unused_file_name);
                             }
                         }
                         else
                         {
                             system_file_name[0] = 0;
-                            i = (int) system_file_name;
+                            i = (int) ptr_to_u32(system_file_name);
                         }
                         break;
                     case SYS_FILESIZE:
@@ -3669,18 +3674,18 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                             {
                                 k = sdf_read_unsigned_int(index+4)&0x00FFFFFF;
                                 sprintf(system_file_name, "%8d", k);
-                                i = (int) system_file_name;
+                                i = (int) ptr_to_u32(system_file_name);
                             }
                             else
                             {
                                 sprintf(system_file_name, "%8d", 0);
-                                i = (int) system_file_name;
+                                i = (int) ptr_to_u32(system_file_name);
                             }
                         }
                         else
                         {
                             system_file_name[0] = 0;
-                            i = (int) system_file_name;
+                            i = (int) ptr_to_u32(system_file_name);
                         }
                         break;
                     case SYS_FILEFTPFLAG:
@@ -3760,10 +3765,10 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                             break;
                     #endif
                     case SYS_MODELMAXFRAME:
-                        i = *((unsigned short*) (j+4));
+                        i = *(((unsigned short*) u32_to_ptr(j+4)));
                         break;
                     case SYS_MODELFRAMEFLAGS:
-                        call_address = get_start_of_frame((unsigned char*) j, (unsigned short) k);
+                        call_address = get_start_of_frame(((unsigned char*) u32_to_ptr(j)), (unsigned short) k);
                         i = 0;
                         if(call_address)
                         {
@@ -3771,7 +3776,7 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                         }
                         break;
                     case SYS_MODELFRAMEACTIONNAME:
-                        call_address = get_start_of_frame((unsigned char*) j, (unsigned short) k);
+                        call_address = get_start_of_frame(((unsigned char*) u32_to_ptr(j)), (unsigned short) k);
                         i = 0;
                         if(call_address)
                         {
@@ -3783,10 +3788,10 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                         i = 65535;
                         if(k < ACTION_MAX)
                         {
-                            call_address = (unsigned char*) j;
+                            call_address = ((unsigned char*) u32_to_ptr(j));
                             if(call_address == NULL)
                             {
-                                call_address = (unsigned char*)  (*((unsigned int*) (current_object_data+256)));
+                                call_address = u32p(*((unsigned int*) (current_object_data+256)));
                             }
                             call_address+=6;
                             i = ((unsigned short*) call_address)[k];
@@ -3864,7 +3869,7 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                             break;
                     #endif
                     case SYS_MODELSARELINKABLE:
-                        i = (get_number_of_bones((unsigned char*) j) == get_number_of_bones((unsigned char*) k));
+                        i = (get_number_of_bones(((unsigned char*) u32_to_ptr(j))) == get_number_of_bones(((unsigned char*) u32_to_ptr(k))));
                         break;
                     case SYS_LASTKEYPRESSED:
                         i = last_key_pressed;
@@ -3946,14 +3951,14 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                         break;
                     case SYS_FINDDATASIZE:
                         // k is the start of a file's data...
-                        call_address = (unsigned char*) k;
+                        call_address = ((unsigned char*) u32_to_ptr(k));
                         arg_address = sdf_index;
                         i = 0;
                         repeat(j, sdf_num_files)
                         {
                             if((arg_address[4] & 15) != SDF_FILE_IS_UNUSED)
                             {
-                                if(call_address == (unsigned char*)  sdf_read_unsigned_int(arg_address))
+                                if(call_address == (unsigned char*) sdf_read_ptr(arg_address))
                                 {
                                     j = sdf_num_files;
                                     i = sdf_read_unsigned_int(arg_address+4)&0x00FFFFFF;
@@ -4105,19 +4110,19 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                         // Returns an item's script...
                         // j is the item type index number...
                         j = (j%MAX_ITEM_TYPE);
-                        i = (unsigned int) item_type_script[j];
+                        i = (int) ptr_to_u32(item_type_script[j]);
                         break;
                     case SYS_ITEMREGISTRYICON:
                         // Returns an item's icon image...
                         // j is the item type index number...
                         j = (j%MAX_ITEM_TYPE);
-                        i = (unsigned int) item_type_icon[j];
+                        i = (int) ptr_to_u32(item_type_icon[j]);
                         break;
                     case SYS_ITEMREGISTRYOVERLAY:
                         // Returns an item's overlay image...
                         // j is the item type index number...
                         j = (j%MAX_ITEM_TYPE);
-                        i = (unsigned int) item_type_overlay[j];
+                        i = (int) ptr_to_u32(item_type_overlay[j]);
                         break;
                     case SYS_ITEMREGISTRYPRICE:
                         // Returns an item's shop price...
@@ -4187,19 +4192,19 @@ sprintf(DEBUG_STRING, "Autotrim length == %f", autotrim_length);
                         // k is the buffer number...
                         if(k < 2)
                         {
-                            i = (unsigned int) mainbuffer;
+                            i = (int) ptr_to_u32(mainbuffer);
                         }
                         if(k == 2)
                         {
-                            i = (unsigned int) subbuffer;
+                            i = (int) ptr_to_u32(subbuffer);
                         }
                         if(k == 3)
                         {
-                            i = (unsigned int) thirdbuffer;
+                            i = (int) ptr_to_u32(thirdbuffer);
                         }
                         if(k == 4)
                         {
-                            i = (unsigned int) fourthbuffer;
+                            i = (int) ptr_to_u32(fourthbuffer);
                         }
                         if(k > 4)
                         {
@@ -4246,7 +4251,7 @@ log_message("ERROR:  Membuffer MAPBUFFER requested...");
                             break;
                     #endif
                     case SYS_MOUSELASTOBJECT:
-                        i = (int) mouse_last_object;
+                        i = (int) ptr_to_u32(mouse_last_object);
                         break;
                     case SYS_MOUSELASTITEM:
                         i = (int) mouse_last_item;
@@ -4256,7 +4261,7 @@ log_message("ERROR:  Membuffer MAPBUFFER requested...");
                         if(mouse_last_object >= main_window_data[0] && mouse_last_object <= main_window_data[MAX_WINDOW-1])
                         {
                             i = (mouse_last_object-main_window_data[0])/WINDOW_SIZE;
-                            i = (int) main_window_script_start[i];
+                            i = (int) ptr_to_u32(main_window_script_start[i]);
                         }
                         break;
                     case SYS_ITEMINDEX:
@@ -4373,12 +4378,12 @@ log_message("ERROR:  Membuffer MAPBUFFER requested...");
                     case SYS_CHARACTERSCRIPTFILE:
                         // Returns a pointer to the .RUN file for the given character index...
                         // k is the character index...
-                        i = (int) main_character_script_start[k & (MAX_CHARACTER-1)];
+                        i = (int) ptr_to_u32(main_character_script_start[k & (MAX_CHARACTER-1)]);
                         break;
                     case SYS_PARTICLESCRIPTFILE:
                         // Returns a pointer to the .RUN file for the given particle index...
                         // k is the particle index...
-                        i = (int) main_particle_script_start[k & (MAX_PARTICLE-1)];
+                        i = (int) ptr_to_u32(main_particle_script_start[k & (MAX_PARTICLE-1)]);
                         break;
                     case SYS_MAPROOM:
                         // Used to get map info...  k is the parameter to read...
@@ -4390,7 +4395,7 @@ log_message("ERROR:  Membuffer MAPBUFFER requested...");
                         {
                             if(k == MAP_ROOM_SRF)
                             {
-                                i = (int) (*((unsigned char**) (map_room_data[j])));
+                                i = (int) *((unsigned int*) (map_room_data[j]));
                             }
                             if(k == MAP_ROOM_X)
                             {
@@ -4411,7 +4416,7 @@ log_message("ERROR:  Membuffer MAPBUFFER requested...");
                                 script_matrix[5] = 0.0f;
                                 if(m < 5)
                                 {
-                                    room_find_wall_center(*((unsigned char**) (map_room_data[j])), *((unsigned short*) (map_room_data[j]+8)), map_room_data[j][24+m], script_matrix, script_matrix+3, map_room_door_pushback);
+                                    room_find_wall_center(((unsigned char*) u32_to_ptr(*((unsigned int*) (map_room_data[j])))), *((unsigned short*) (map_room_data[j]+8)), map_room_data[j][24+m], script_matrix, script_matrix+3, map_room_door_pushback);
                                 }
                                 if(k == MAP_ROOM_DOOR_X)
                                 {
@@ -4594,7 +4599,7 @@ log_message("ERROR:  Membuffer MAPBUFFER requested...");
                 break;
             case OPCODE_DEBUGMESSAGE:
                 // Spits out a debug message...
-                pop_int_stack_cast(call_address, unsigned char*);  // String
+                pop_int_stack_ptr(call_address, unsigned char*);  // String
                 message_add(call_address, "DEBUG", FALSE);
                 push_int_stack(TRUE);
                 break;
@@ -4622,7 +4627,7 @@ log_message("ERROR:  Membuffer MAPBUFFER requested...");
                         break;
                     case 160:
                         // It's a property...  Get our memory address from the variable...
-                        arg_address = (unsigned char*) int_variable[opcode&(MAX_VARIABLE-1)];
+                        arg_address = u32p(int_variable[opcode&(MAX_VARIABLE-1)]);
 
                         // Then get the property number from the extension...
                         opcode = *address;
@@ -4700,7 +4705,7 @@ log_message("ERROR:  Membuffer MAPBUFFER requested...");
                         break;
                     case 160:
                         // It's a property...  Get our memory address from the variable...
-                        arg_address = (unsigned char*) int_variable[opcode&(MAX_VARIABLE-1)];
+                        arg_address = u32p(int_variable[opcode&(MAX_VARIABLE-1)]);
 
                         // Then get the property number from the extension...
                         opcode = *address;
@@ -4758,7 +4763,7 @@ log_message("ERROR:  Membuffer MAPBUFFER requested...");
                         break;
                     case 160:
                         // It's a property...  Get our memory address from the variable...
-                        arg_address = (unsigned char*) int_variable[opcode&(MAX_VARIABLE-1)];
+                        arg_address = u32p(int_variable[opcode&(MAX_VARIABLE-1)]);
 
                         // Then get the property number from the extension...
                         opcode = *address;
@@ -4863,17 +4868,17 @@ log_message("ERROR:  Membuffer MAPBUFFER requested...");
             case OPCODE_STRING:
                 // Returns a pointer to a string...
                 pop_int_stack_cast(opcode, unsigned char);
-                push_int_stack(((int) run_string[opcode & (MAX_STRING-1)]));
+                push_int_stack(((int) ptr_to_u32(run_string[opcode & (MAX_STRING-1)])));
                 break;
             case OPCODE_STRINGGETNUMBER:
                 // Returns the first decimal value found in a string...
-                pop_int_stack_cast(call_address, unsigned char*);
+                pop_int_stack_ptr(call_address, unsigned char*);
                 sscanf(call_address, "%d", &i);
                 push_int_stack(i);
                 break;
             case OPCODE_STRINGCLEAR:
                 // Clears a given string...  Should not be used with token strings...
-                pop_int_stack_cast(call_address, unsigned char*);
+                pop_int_stack_ptr(call_address, unsigned char*);
                 *call_address = 0;
                 push_int_stack(TRUE);
                 break;
@@ -4885,8 +4890,8 @@ log_message("ERROR:  Membuffer MAPBUFFER requested...");
             case OPCODE_STRINGAPPEND:
                 // Appends some data to a string variable...
                 pop_int_stack(k);                                       // max destination size
-                pop_int_stack_cast(arg_address, unsigned char*);        // source
-                pop_int_stack_cast(call_address, unsigned char*);       // destination
+                pop_int_stack_ptr(arg_address, unsigned char*);        // source
+                pop_int_stack_ptr(call_address, unsigned char*);       // destination
 
 
 
@@ -4904,8 +4909,8 @@ log_message("ERROR:  Membuffer MAPBUFFER requested...");
                 break;
             case OPCODE_STRINGCOMPARE:
                 // Returns TRUE if the strings match
-                pop_int_stack_cast(arg_address, unsigned char*);        // String 2
-                pop_int_stack_cast(call_address, unsigned char*);       // String 1
+                pop_int_stack_ptr(arg_address, unsigned char*);        // String 2
+                pop_int_stack_ptr(call_address, unsigned char*);       // String 1
 
 
                 // Now compare the values...
@@ -4919,13 +4924,13 @@ log_message("ERROR:  Membuffer MAPBUFFER requested...");
                 break;
             case OPCODE_STRINGLENGTH:
                 // Returns the length of the string
-                pop_int_stack_cast(call_address, unsigned char*);       // String
+                pop_int_stack_ptr(call_address, unsigned char*);       // String
                 push_int_stack(strlen(call_address));
                 break;
             case OPCODE_STRINGCHOPLEFT:
                 // Chops some characters off the left side of a string
                 pop_int_stack(j);                                       // Amount to chop
-                pop_int_stack_cast(call_address, unsigned char*);       // String
+                pop_int_stack_ptr(call_address, unsigned char*);       // String
 
 
 
@@ -4950,7 +4955,7 @@ log_message("ERROR:  Membuffer MAPBUFFER requested...");
             case OPCODE_STRINGCHOPRIGHT:
                 // Chops some characters off the right side of a string
                 pop_int_stack(j);                                       // Amount to chop
-                pop_int_stack_cast(call_address, unsigned char*);       // String
+                pop_int_stack_ptr(call_address, unsigned char*);       // String
 
 
                 // Stick a null terminator at the end...
@@ -4964,8 +4969,8 @@ log_message("ERROR:  Membuffer MAPBUFFER requested...");
                 break;
             case OPCODE_STRINGRANDOMNAME:
                 // Prints a random name from a datafile into a given string location
-                pop_int_stack_cast(arg_address, unsigned char*);        // File data
-                pop_int_stack_cast(call_address, unsigned char*);       // Place to write
+                pop_int_stack_ptr(arg_address, unsigned char*);        // File data
+                pop_int_stack_ptr(call_address, unsigned char*);       // Place to write
                 arg_address = random_name(arg_address);
 
                 // Copy the name into the string...  Should be safe to copy all 16 bytes...
@@ -4982,8 +4987,8 @@ log_message("ERROR:   StringSanitize()");
             case OPCODE_NETWORKMESSAGE:
                 // Spits a string into the message buffer...
                 pop_int_stack(i);  // Speaker's class
-                pop_int_stack_cast(call_address, unsigned char*);  // Message string
-                pop_int_stack_cast(arg_address, unsigned char*);  // Speaker name string
+                pop_int_stack_ptr(call_address, unsigned char*);  // Message string
+                pop_int_stack_ptr(arg_address, unsigned char*);  // Speaker name string
                 network_send_chat((unsigned char) i, arg_address, call_address);
                 push_int_stack(TRUE);
                 break;
@@ -4996,17 +5001,17 @@ log_message("ERROR:   StringSanitize()");
                     j = (*call_address);  j = j<<8;  call_address++;
                     j += (*call_address);  j = j<<8;  call_address++;
                     j += (*call_address);
-                    j += (unsigned int) language_file[user_language];
+                    j += (int) ptr_to_u32(language_file[user_language]);
                 }
                 else
                 {
-                    j = (int) bad_string;
+                    j = (int) ptr_to_u32(bad_string);
                 }
                 push_int_stack(j);
                 break;
             case OPCODE_STRINGUPPERCASE:
                 // Makes a string uppercase
-                pop_int_stack_cast(call_address, unsigned char*);       // String
+                pop_int_stack_ptr(call_address, unsigned char*);       // String
                 make_uppercase(call_address);
                 push_int_stack(TRUE);
                 break;
@@ -5014,7 +5019,7 @@ log_message("ERROR:   StringSanitize()");
                 // Appends a number to the end of a string...
                 pop_int_stack(k);                                       // String length
                 pop_int_stack(j);                                       // Number to append
-                pop_int_stack_cast(call_address, unsigned char*);       // String
+                pop_int_stack_ptr(call_address, unsigned char*);       // String
 
 
                 // Generate the number string...  Backwards...
@@ -5052,10 +5057,10 @@ log_message("ERROR:   StringSanitize()");
 #endif
 
                 // Read in the addresses...
-                call_address = (unsigned char*) sdf_read_unsigned_int(address);
-                return_address = (unsigned char*) sdf_read_unsigned_int(address+4);
-                arg_address = (unsigned char*) sdf_read_unsigned_int(address+8);
-                file_address = (unsigned char*) sdf_read_unsigned_int(address+12);
+                call_address = (unsigned char*) sdf_read_ptr(address);
+                return_address = (unsigned char*) sdf_read_ptr(address+4);
+                arg_address = (unsigned char*) sdf_read_ptr(address+8);
+                file_address = (unsigned char*) sdf_read_ptr(address+12);
 
 
                 // Count args in argument list...
@@ -5186,7 +5191,7 @@ float_stack_head-=num_float_args;
                 // Used for dynamic file opening (for tools)...
                 // Very slow...  Should not be used for game things...
                 pop_int_stack(i);                                  // mode
-                pop_int_stack_cast(call_address, unsigned char*);  // Filename string
+                pop_int_stack_ptr(call_address, unsigned char*);  // Filename string
                 if(i == FILE_EXPORT)
                 {
                     sdf_export_file(call_address, NULL);
@@ -5209,19 +5214,21 @@ float_stack_head-=num_float_args;
                 {
                     if(i == FILE_SIZE)
                     {
-                        call_address = (unsigned char*) (sdf_read_unsigned_int(call_address+4)&0x00ffffff);
+                        i = (int) (sdf_read_unsigned_int(call_address+4)&0x00ffffff);
+                        push_int_stack(i);
+                        break;
                     }
                     else
                     {
-                        call_address = (unsigned char*) sdf_read_unsigned_int(call_address);
+                        call_address = (unsigned char*) sdf_read_ptr(call_address);
                     }
                 }
-                push_int_stack(((int) call_address));
+                push_int_stack(((int) ptr_to_u32(call_address)));
                 break;
             case OPCODE_FILEREADBYTE:
                 // Returns a value from a file...  File must exist and be big enough...
                 pop_int_stack(j);                                       // Offset
-                pop_int_stack_cast(call_address, unsigned char*);       // File/String start
+                pop_int_stack_ptr(call_address, unsigned char*);       // File/String start
 
 
                 // Figure where we're reading from...
@@ -5231,7 +5238,7 @@ float_stack_head-=num_float_args;
                 // Writes a value to a file...  File must exist and be big enough...
                 pop_int_stack_cast(opcode, unsigned char);              // Value
                 pop_int_stack(i);                                       // Offset
-                pop_int_stack_cast(call_address, unsigned char*);       // File/String start
+                pop_int_stack_ptr(call_address, unsigned char*);       // File/String start
                 call_address+=i;
                 *call_address = opcode;
                 push_int_stack(TRUE);
@@ -5249,7 +5256,7 @@ float_stack_head-=num_float_args;
                 break;
             case OPCODE_SPAWN:
                 // Creates a new object and returns a pointer to its data (for property access)
-                pop_int_stack_cast(call_address, unsigned char*);       // Script start
+                pop_int_stack_ptr(call_address, unsigned char*);       // Script start
                 pop_float_stack(script_temp_e);                         // z
                 pop_float_stack(f);                                     // y
                 pop_float_stack(e);                                     // x
@@ -5263,14 +5270,14 @@ float_stack_head-=num_float_args;
                     // No .RUN file given, assume duplicate of current...  Makes spawning particles easier...
                     call_address = file_start;
                 }
-                i = (int) obj_spawn(opcode, e, f, script_temp_e, call_address, 65535);
+                i = (int) ptr_to_u32(obj_spawn(opcode, e, f, script_temp_e, call_address, 65535));
                 if(opcode == CHARACTER)
                 {
                     // Set the current frame to be the first frame of the current action...
-                    current_object_data = (unsigned char*) i;
+                    current_object_data = ((unsigned char*) u32_to_ptr(i));
                     if(current_object_data)
                     {
-                        call_address = *((unsigned char**) (current_object_data+256));
+                        call_address = ((unsigned char*) u32_to_ptr(*((unsigned int*) (current_object_data+256))));
                         if(call_address)
                         {
                             file_address=call_address+6+(current_object_data[65]<<1);
@@ -5456,7 +5463,7 @@ float_stack_head-=num_float_args;
                 // Plays a sound
                 pop_int_stack(j);                                    // Volume
                 pop_int_stack(i);                                    // Pitch skip
-                pop_int_stack_cast(call_address, unsigned char*);    // Raw file start
+                pop_int_stack_ptr(call_address, unsigned char*);    // Raw file start
 
                 // Setup volume and pan...
                 opcode = 128;  // Pan
@@ -5485,11 +5492,11 @@ float_stack_head-=num_float_args;
                 break;
             case OPCODE_PLAYMEGASOUND:
                 // Plays a sound in a fully specified way
-                pop_int_stack_cast(arg_address, unsigned char*);        // Loop data
+                pop_int_stack_ptr(arg_address, unsigned char*);        // Loop data
                 pop_int_stack_cast(opcode, unsigned char);              // Pan
                 pop_int_stack(j);                                       // Volume
                 pop_int_stack(i);                                       // Pitch skip
-                pop_int_stack_cast(call_address, unsigned char*);       // Raw file start
+                pop_int_stack_ptr(call_address, unsigned char*);       // Raw file start
 
                 m = music_tempo;
                 music_tempo = 1378;                                     // Duration in 16th seconds...
@@ -5515,7 +5522,7 @@ float_stack_head-=num_float_args;
                 // Plays a music file
                 pop_int_stack_cast(opcode, unsigned char);              // Mode
                 pop_int_stack(i);                                       // Start time
-                pop_int_stack_cast(call_address, unsigned char*);       // Mus file start
+                pop_int_stack_ptr(call_address, unsigned char*);       // Mus file start
                 play_music(call_address, (unsigned short) i, opcode);
                 push_int_stack(TRUE);
                 break;
@@ -5563,7 +5570,7 @@ float_stack_head-=num_float_args;
                         arg_address = sdf_find_filetype("LANGUAGE", SDF_FILE_IS_RUN);
                         if(arg_address)
                         {
-                            arg_address = (unsigned char*) sdf_read_unsigned_int(arg_address);
+                            arg_address = (unsigned char*) sdf_read_ptr(arg_address);
                             call_address = current_object_data;
                             script_temp_i = current_object_item;
                             fast_run_script(arg_address, FAST_FUNCTION_SETUP, mainbuffer);
@@ -5573,7 +5580,7 @@ float_stack_head-=num_float_args;
                         arg_address = sdf_find_filetype("ITEMREG", SDF_FILE_IS_RUN);
                         if(arg_address)
                         {
-                            arg_address = (unsigned char*) sdf_read_unsigned_int(arg_address);
+                            arg_address = (unsigned char*) sdf_read_ptr(arg_address);
                             call_address = current_object_data;
                             script_temp_i = current_object_item;
                             fast_run_script(arg_address, FAST_FUNCTION_SETUP, mainbuffer);
@@ -5612,7 +5619,7 @@ float_stack_head-=num_float_args;
                     arg_address = sdf_find_filetype("LANGUAGE", SDF_FILE_IS_RUN);
                     if(arg_address)
                     {
-                        arg_address = (unsigned char*) sdf_read_unsigned_int(arg_address);
+                        arg_address = (unsigned char*) sdf_read_ptr(arg_address);
                         call_address = current_object_data;
                         script_temp_i = current_object_item;
                         fast_run_script(arg_address, FAST_FUNCTION_SETUP, mainbuffer);
@@ -5622,7 +5629,7 @@ float_stack_head-=num_float_args;
                     arg_address = sdf_find_filetype("ITEMREG", SDF_FILE_IS_RUN);
                     if(arg_address)
                     {
-                        arg_address = (unsigned char*) sdf_read_unsigned_int(arg_address);
+                        arg_address = (unsigned char*) sdf_read_ptr(arg_address);
                         call_address = current_object_data;
                         script_temp_i = current_object_item;
                         fast_run_script(arg_address, FAST_FUNCTION_SETUP, mainbuffer);
@@ -5649,13 +5656,13 @@ float_stack_head-=num_float_args;
                 break;
             case OPCODE_SIN:
                 pop_float_stack(e);  // angle from 0 to 360...
-                e = sine_table[((unsigned short)(e*182.04444f))>>4];
+                e = sine_table[((unsigned short)(int)(e*182.04444f))>>4];
                 push_float_stack(e);
                 break;
             case OPCODE_ACQUIRETARGET:
                 // Should only be called by particles or characters...
                 pop_float_stack(script_temp_e);                         // Radius...
-                pop_int_stack_cast(call_address, unsigned char*);       // Script File pointer...
+                pop_int_stack_ptr(call_address, unsigned char*);       // Script File pointer...
                 pop_int_stack(j);                                       // Flags...
 
 
@@ -5934,7 +5941,7 @@ float_stack_head-=num_float_args;
                 break;
             case OPCODE_WINDOWSTRING:
                 // Draws a string within a window border...
-                pop_int_stack_cast(arg_address, unsigned char*);        // string
+                pop_int_stack_ptr(arg_address, unsigned char*);        // string
                 pop_float_stack(f);                                     // y
                 pop_float_stack(e);                                     // x
                 pop_int_stack(i);                                       // color
@@ -5959,7 +5966,7 @@ float_stack_head-=num_float_args;
                 break;
             case OPCODE_WINDOWMINILIST:
                 // Adds a mini list style input within a window border...
-                pop_int_stack_cast(arg_address, unsigned char*);        // option string
+                pop_int_stack_ptr(arg_address, unsigned char*);        // option string
                 pop_int_stack(k);                                       // expansion state
                 pop_int_stack(j);                                       // h
                 pop_int_stack(i);                                       // w
@@ -6209,8 +6216,8 @@ float_stack_head-=num_float_args;
                 break;
             case OPCODE_WINDOWIMAGE:
                 pop_int_stack(k);                                       // current state
-                pop_int_stack_cast(arg_address, unsigned char*);        // alt text string
-                pop_int_stack_cast(call_address, unsigned char*);       // image file
+                pop_int_stack_ptr(arg_address, unsigned char*);        // alt text string
+                pop_int_stack_ptr(call_address, unsigned char*);       // image file
                 pop_float_stack(script_temp_f);                         // h
                 pop_float_stack(script_temp_e);                         // w
                 pop_float_stack(f);                                     // y
@@ -6225,7 +6232,7 @@ float_stack_head-=num_float_args;
                 // Draw the image...  Can pass NULL instead of a filename to act as a hotspot...
                 if(call_address != NULL)
                 {
-                    if(((unsigned int) call_address) == 1)
+                    if(((int) ptr_to_u32(call_address)) == 1)
                     {
                         // Kanji image...
                         if(arg_address)
@@ -6320,7 +6327,7 @@ float_stack_head-=num_float_args;
                 pop_int_stack(k);                                       // instrument
                 pop_int_stack(j);                                       // seconds to display
                 pop_int_stack(i);                                       // time offset
-                pop_int_stack_cast(call_address, unsigned char*);       // MUS file data
+                pop_int_stack_ptr(call_address, unsigned char*);       // MUS file data
                 pop_float_stack(script_temp_f);                         // h
                 pop_float_stack(script_temp_e);                         // w
                 pop_float_stack(f);                                     // y
@@ -6338,7 +6345,7 @@ float_stack_head-=num_float_args;
                 break;
             case OPCODE_WINDOWBOOK:
                 // Draws the top 2/3 pages of a book and the associated text...
-                pop_int_stack_cast(call_address, unsigned char*);       // filedata
+                pop_int_stack_ptr(call_address, unsigned char*);       // filedata
                 pop_int_stack(m);                                       // pageturn
                 pop_int_stack(k);                                       // number of pages
                 pop_int_stack(j);                                       // h (15)
@@ -6388,7 +6395,7 @@ float_stack_head-=num_float_args;
                 break;
             case OPCODE_WINDOWINPUT:
                 pop_int_stack(k);                                       // next item offset
-                pop_int_stack_cast(call_address, unsigned char*);       // string
+                pop_int_stack_ptr(call_address, unsigned char*);       // string
                 pop_int_stack(i);                                       // w
                 pop_float_stack(f);                                     // y
                 pop_float_stack(e);                                     // x
@@ -6797,7 +6804,7 @@ float_stack_head-=num_float_args;
                 break;
             case OPCODE_WINDOWMEGAIMAGE:
                 // Draw a deformable, blendable, colorable image...
-                pop_int_stack_cast(call_address, unsigned char*);       // Image file
+                pop_int_stack_ptr(call_address, unsigned char*);       // Image file
                 pop_int_stack(k);                                       // Alpha + Blend mode
                 pop_int_stack(i);                                       // Color
 
@@ -7006,13 +7013,13 @@ float_stack_head-=num_float_args;
                 pop_int_stack(i);                                                           // Character model data block offset...  First entry is RDY filestart...
                 call_address = current_object_data + i;                                     // Actual position of model data block...
                 pop_int_stack_cast(opcode, unsigned char);                                  // Mode
-                if(*((unsigned char**) call_address) == NULL) break;
+                if(((unsigned char*) u32_to_ptr(*((unsigned int*) call_address))) == NULL) break;
                 switch(opcode & 240)
                 {
                     case WIN_3D_SHADOW:
                         display_blend_trans();
                         display_cull_off();
-                        render_rdy_shadow(*((unsigned char**) call_address), (unsigned short) j, 0.0f, 0.0f, 0.0f, opcode);
+                        render_rdy_shadow(((unsigned char*) u32_to_ptr(*((unsigned int*) call_address))), (unsigned short) j, 0.0f, 0.0f, 0.0f, opcode);
                         display_cull_on();
                         break;
                     case WIN_3D_MODEL:
@@ -7021,33 +7028,33 @@ float_stack_head-=num_float_args;
                         {
                             // Clear the base matrix...
                             script_matrix_clear();
-                            render_generate_model_world_data(*((unsigned char**) call_address), (unsigned short) j, script_matrix, mainbuffer);  // Generate new bone frame in mainbuffer
-                            render_rdy(*((unsigned char**) call_address), (unsigned short) j, opcode, (unsigned char**) (call_address+4), (unsigned char) k, mainbuffer, 0, 0);
+                            render_generate_model_world_data(((unsigned char*) u32_to_ptr(*((unsigned int*) call_address))), (unsigned short) j, script_matrix, mainbuffer);  // Generate new bone frame in mainbuffer
+                            render_rdy(((unsigned char*) u32_to_ptr(*((unsigned int*) call_address))), (unsigned short) j, opcode, (unsigned int*) (call_address+4), (unsigned char) k, mainbuffer, 0, 0);
                         }
                         else if(i == MODEL_RIDER_FILE)
                         {
                             // Set the base matrix to attach to the saddle bone...
                             script_matrix_clear();
                             script_matrix_from_bone(SADDLE_BONE);  // Uses data in mainbuffer from last base...
-                            render_generate_model_world_data(*((unsigned char**) call_address), (unsigned short) j, script_matrix, mainbuffer);  // Generate new bone frame in mainbuffer
-                            render_rdy(*((unsigned char**) call_address), (unsigned short) j, opcode, (unsigned char**) (call_address+4), (unsigned char) k, mainbuffer, 0, 0);
+                            render_generate_model_world_data(((unsigned char*) u32_to_ptr(*((unsigned int*) call_address))), (unsigned short) j, script_matrix, mainbuffer);  // Generate new bone frame in mainbuffer
+                            render_rdy(((unsigned char*) u32_to_ptr(*((unsigned int*) call_address))), (unsigned short) j, opcode, (unsigned int*) (call_address+4), (unsigned char) k, mainbuffer, 0, 0);
                         }
                         else if(i >= MODEL_LEFT_FILE)
                         {
                             // Use a temporary matrix to attach to the desired weapon bone...
                             script_matrix_clear();
                             script_matrix_from_bone((unsigned char) (1 + ((i - MODEL_LEFT_FILE)/24)));  // Uses data in mainbuffer from last base...
-                            render_generate_model_world_data(*((unsigned char**) call_address), (unsigned short) j, script_matrix, subbuffer);  // Generate new bone frame in subbuffer
+                            render_generate_model_world_data(((unsigned char*) u32_to_ptr(*((unsigned int*) call_address))), (unsigned short) j, script_matrix, subbuffer);  // Generate new bone frame in subbuffer
                             i = global_num_bone;
                             arg_address = global_bone_data;
-                            render_rdy(*((unsigned char**) call_address), (unsigned short) j, opcode, (unsigned char**) (call_address+4), (unsigned char) k, subbuffer, 0, 0);
+                            render_rdy(((unsigned char*) u32_to_ptr(*((unsigned int*) call_address))), (unsigned short) j, opcode, (unsigned int*) (call_address+4), (unsigned char) k, subbuffer, 0, 0);
                             global_bone_data = arg_address;
                             global_num_bone = i;
                         }
                         else
                         {
                             // Overlaps base bones...
-                            render_rdy(*((unsigned char**) call_address), (unsigned short) j, opcode, (unsigned char**) (call_address+4), (unsigned char) k, mainbuffer, 0, 0);
+                            render_rdy(((unsigned char*) u32_to_ptr(*((unsigned int*) call_address))), (unsigned short) j, opcode, (unsigned int*) (call_address+4), (unsigned char) k, mainbuffer, 0, 0);
                         }
                         break;
 #ifdef DEVTOOL
@@ -7058,24 +7065,24 @@ float_stack_head-=num_float_args;
                         display_texture_on();
                         break;
                     case WIN_3D_BONE:
-                        render_rdy(*((unsigned char**) call_address), (unsigned short) j, opcode, (unsigned char**) (call_address+4), (unsigned char) k, NULL, 0, 0);
+                        render_rdy(((unsigned char*) u32_to_ptr(*((unsigned int*) call_address))), (unsigned short) j, opcode, (unsigned int*) (call_address+4), (unsigned char) k, NULL, 0, 0);
                         break;
                     case WIN_3D_VERTEX:
-                        render_rdy(*((unsigned char**) call_address), (unsigned short) j, opcode, (unsigned char**) (call_address+4), (unsigned char) k, NULL, 0, 0);
+                        render_rdy(((unsigned char*) u32_to_ptr(*((unsigned int*) call_address))), (unsigned short) j, opcode, (unsigned int*) (call_address+4), (unsigned char) k, NULL, 0, 0);
                         break;
                     case WIN_3D_BONE_UPDATE:
-                        render_rdy(*((unsigned char**) call_address), (unsigned short) j, opcode, (unsigned char**) (call_address+4), (unsigned char) k, NULL, 0, 0);
+                        render_rdy(((unsigned char*) u32_to_ptr(*((unsigned int*) call_address))), (unsigned short) j, opcode, (unsigned int*) (call_address+4), (unsigned char) k, NULL, 0, 0);
                         break;
                     case WIN_3D_TEXVERTEX:
-                        render_rdy(*((unsigned char**) call_address), (unsigned short) j, opcode, (unsigned char**) (call_address+4), (unsigned char) k, NULL, 0, 0);
+                        render_rdy(((unsigned char*) u32_to_ptr(*((unsigned int*) call_address))), (unsigned short) j, opcode, (unsigned int*) (call_address+4), (unsigned char) k, NULL, 0, 0);
                         break;
                     case WIN_3D_SKIN_FROM_CAMERA:
-                        render_rdy(*((unsigned char**) call_address), (unsigned short) j, opcode, (unsigned char**) (call_address+4), (unsigned char) k, NULL, 0, 0);
+                        render_rdy(((unsigned char*) u32_to_ptr(*((unsigned int*) call_address))), (unsigned short) j, opcode, (unsigned int*) (call_address+4), (unsigned char) k, NULL, 0, 0);
                         break;
                     case WIN_3D_MODEL_EDIT:
                         script_matrix_clear();
-                        render_generate_model_world_data(*((unsigned char**) call_address), (unsigned short) j, script_matrix, mainbuffer);  // Generate new bone frame in mainbuffer (so others attach correctly)
-                        render_rdy(*((unsigned char**) call_address), (unsigned short) j, WIN_3D_MODEL, (unsigned char**) (call_address+4), (unsigned char) k, NULL, 0, 0);
+                        render_generate_model_world_data(((unsigned char*) u32_to_ptr(*((unsigned int*) call_address))), (unsigned short) j, script_matrix, mainbuffer);  // Generate new bone frame in mainbuffer (so others attach correctly)
+                        render_rdy(((unsigned char*) u32_to_ptr(*((unsigned int*) call_address))), (unsigned short) j, WIN_3D_MODEL, (unsigned int*) (call_address+4), (unsigned char) k, NULL, 0, 0);
                         break;
 #endif
                     default:
@@ -7087,7 +7094,7 @@ float_stack_head-=num_float_args;
                 // Set the color and textures for a given character or window...
                 pop_int_stack(j);                               // Color or Texture filestart
                 pop_int_stack(i);                               // Location to stick the color or texture...
-                *((unsigned int*) i) = (unsigned int) j;
+                *(((unsigned int*) u32_to_ptr(i))) = (unsigned int) j;
                 break;
             case OPCODE_PARTICLEBOUNCE:
                 // Reflects a particle off collision_normal_xyz, changing its velocities...
@@ -7122,7 +7129,7 @@ push_int_stack(TRUE);
                 pop_int_stack(k);               // The ROOM_MODE_??? thing
                 pop_int_stack(j);               // The rotation (0-65535)
                 pop_int_stack(i);               // The RGB color
-                pop_int_stack_cast(call_address, unsigned char*);  // The start of the SRF file...
+                pop_int_stack_ptr(call_address, unsigned char*);  // The start of the SRF file...
                 pop_float_stack(script_temp_e); // z center position
                 pop_float_stack(f);             // y center position
                 pop_float_stack(e);             // x center position
@@ -7167,7 +7174,7 @@ push_int_stack(TRUE);
                 {
                     if(main_character_on[i])
                     {
-                        i = (int) main_character_data[i];
+                        i = (int) ptr_to_u32(main_character_data[i]);
                     }
                     else
                     {
@@ -7186,7 +7193,7 @@ push_int_stack(TRUE);
                 {
                     if(main_character_on[i])
                     {
-                        i = (int) main_character_data[i];
+                        i = (int) ptr_to_u32(main_character_data[i]);
                     }
                     else
                     {
@@ -7205,7 +7212,7 @@ push_int_stack(TRUE);
                 {
                     if(main_character_on[i])
                     {
-                        i = (int) main_character_data[i];
+                        i = (int) ptr_to_u32(main_character_data[i]);
                     }
                     else
                     {
@@ -7222,7 +7229,7 @@ push_int_stack(TRUE);
                 // Returns 0-MAX_CHARACTER, given a pointer to character data...
                 // Returns 0-MAX_PARTICLE, given a pointer to particle data...
                 // Returns 65535 if bad...
-                pop_int_stack_cast(call_address, unsigned char*);
+                pop_int_stack_ptr(call_address, unsigned char*);
                 i = 65535;
                 if(call_address >= main_character_data[0] && call_address <= main_character_data[MAX_CHARACTER-1])
                 {
@@ -7243,7 +7250,7 @@ push_int_stack(TRUE);
                 {
                     if(main_character_on[i])
                     {
-                        i = (int) main_character_data[i];
+                        i = (int) ptr_to_u32(main_character_data[i]);
                     }
                     else
                     {
@@ -7259,23 +7266,23 @@ push_int_stack(TRUE);
             case OPCODE_FINDWINDOW:
                 // Returns a pointer to a window's data, given either (or both) the window's binding character index,
                 // or the window's script data start...  Returns first match, or NULL if none was found...
-                pop_int_stack_cast(call_address, unsigned char*);   // Window script data start...
+                pop_int_stack_ptr(call_address, unsigned char*);   // Window script data start...
                 pop_int_stack(k);                                   // Window's binding character index...
 
 
-//log_message("INFO:   FindWindow(binding == %d, script == %d)", k, (int) call_address);
+//log_message("INFO:   FindWindow(binding == %d, script == %d)", k, (int) ptr_to_u32(call_address));
                 i = 0;
                 repeat(script_temp_i, main_used_window_count)
                 {
                     j = main_window_order[script_temp_i];
-//log_message("INFO:     Checking window %d (binding == %d, script == %d)", j, (*((unsigned short*) (main_window_data[j]+220))), (int) main_window_script_start[j]);
+//log_message("INFO:     Checking window %d (binding == %d, script == %d)", j, (*((unsigned short*) (main_window_data[j]+220))), (int) ptr_to_u32(main_window_script_start[j]));
                     if(call_address == main_window_script_start[j] || call_address == NULL)
                     {
 //log_message("INFO:     Passed script");
                         if(k == (*((unsigned short*) (main_window_data[j]+220))) || k >= MAX_CHARACTER)
                         {
 //log_message("INFO:     Passed binding");
-                            i = (int) main_window_data[j];
+                            i = (int) ptr_to_u32(main_window_data[j]);
                             script_temp_i = main_used_window_count;
                         }
                     }
@@ -7289,7 +7296,7 @@ push_int_stack(TRUE);
                 {
                     if(main_particle_on[i])
                     {
-                        i = (int) main_particle_data[i];
+                        i = (int) ptr_to_u32(main_particle_data[i]);
                     }
                     else
                     {
@@ -7419,7 +7426,7 @@ push_int_stack(TRUE);
                                     e = (*((float*) (main_character_data[((unsigned short) m)]))) - (*((float*) (current_object_data)));
                                     f = (*((float*) (main_character_data[((unsigned short) m)]+4))) - (*((float*) (current_object_data+4)));
                                 }
-                                global_attack_spin = (unsigned short) (((float) atan2(f, e)) * (65535.0f / (2.0f*PI)));
+                                global_attack_spin = (unsigned short) (int) (((float) atan2(f, e)) * (65535.0f / (2.0f*PI)));
                             }
                             else
                             {
@@ -7478,7 +7485,7 @@ push_int_stack(TRUE);
                         break;
                     case 160:
                         // It's a property...  Get our memory address from the variable...
-                        arg_address = (unsigned char*) int_variable[opcode&(MAX_VARIABLE-1)];
+                        arg_address = u32p(int_variable[opcode&(MAX_VARIABLE-1)]);
 
                         // Then get the property number from the extension...
                         opcode = *address;
@@ -7506,7 +7513,7 @@ push_int_stack(TRUE);
                                 break;
                             default:
                                 // Strings and text are put on stack as a pointer...  Can be used with FileWriteByte...
-                                push_int_stack( ((signed int) arg_address) );
+                                push_int_stack( ((int) ptr_to_u32(arg_address)) );
                                 break;
                         }
                         break;

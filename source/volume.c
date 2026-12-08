@@ -83,11 +83,11 @@ void volume_rdy_find_temp_stuff(unsigned char* data, unsigned short frame)
 
 
     // Go to the current base model
-    frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)));
+    frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)))));
     base_model = *(frame_data + 2);
     data = data + (base_model*20) + (num_base_model*20*detail_level);
-    base_model_data = *((unsigned char**) data);  data+=16;
-    bone_data = *((unsigned char**) data);
+    base_model_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));  data+=16;
+    bone_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));
     num_bone = *((unsigned short*) (base_model_data+6));
 
 
@@ -152,11 +152,11 @@ void volume_rdy_character_shadow(unsigned char* data, unsigned short frame, unsi
 
 
     // Go to the current base model
-    frame_data =  *((unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)));
+    frame_data =  ((unsigned char*) u32_to_ptr(*((unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX)+(frame<<2)))));
     base_model = *(frame_data + 2);
     data = data + (base_model*20) + (num_base_model*20*detail_level);
-    base_model_data = *((unsigned char**) data);  data+=16;
-    bone_data = *((unsigned char**) data);
+    base_model_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));  data+=16;
+    bone_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) data)));
     vertex_data = base_model_data;
     num_vertex = *((unsigned short*) vertex_data); vertex_data+=6;
     num_bone = *((unsigned short*) vertex_data); vertex_data+=2;
@@ -382,19 +382,19 @@ void volume_shadow_draw_all()
                 // Draw this character's shadow
                 frame = *((unsigned short*) (main_character_data[i]+178));
                 model_data = (main_character_data[i]+256);
-                volume_rdy_find_temp_stuff(*((unsigned char**) model_data), frame);
+                volume_rdy_find_temp_stuff(((unsigned char*) u32_to_ptr(*((unsigned int*) model_data))), frame);
 
                 // Main model
-                volume_rdy_character_shadow(*((unsigned char**) model_data), frame, temp_character_bone_frame[i]);
+                volume_rdy_character_shadow(((unsigned char*) u32_to_ptr(*((unsigned int*) model_data))), frame, temp_character_bone_frame[i]);
 
                 // Non-animated overlapped parts...  Arms, Head, etc...
                 model_data+=24;
                 frame = 0;
                 repeat(j, 7)
                 {
-                    if(*((unsigned char**) model_data) != NULL)
+                    if(((unsigned char*) u32_to_ptr(*((unsigned int*) model_data))) != NULL)
                     {
-                        volume_rdy_character_shadow(*((unsigned char**) model_data), frame, temp_character_bone_frame[i]);
+                        volume_rdy_character_shadow(((unsigned char*) u32_to_ptr(*((unsigned int*) model_data))), frame, temp_character_bone_frame[i]);
                     }
                     model_data+=24;
                 }
@@ -402,18 +402,18 @@ void volume_shadow_draw_all()
 
                 // Draw the animated eyes...
                 frame = *((unsigned short*) (main_character_data[i] + 182));
-                if(*((unsigned char**) model_data) != NULL)
+                if(((unsigned char*) u32_to_ptr(*((unsigned int*) model_data))) != NULL)
                 {
-                    volume_rdy_character_shadow(*((unsigned char**) model_data), frame, temp_character_bone_frame[i]);
+                    volume_rdy_character_shadow(((unsigned char*) u32_to_ptr(*((unsigned int*) model_data))), frame, temp_character_bone_frame[i]);
                 }
                 model_data+=24;
 
 
                 // Draw the animated mouth...
                 frame = *((unsigned short*) (main_character_data[i] + 184));
-                if(*((unsigned char**) model_data) != NULL)
+                if(((unsigned char*) u32_to_ptr(*((unsigned int*) model_data))) != NULL)
                 {
-                    volume_rdy_character_shadow(*((unsigned char**) model_data), frame, temp_character_bone_frame[i]);
+                    volume_rdy_character_shadow(((unsigned char*) u32_to_ptr(*((unsigned int*) model_data))), frame, temp_character_bone_frame[i]);
                 }
                 model_data+=24;
 
@@ -423,7 +423,7 @@ void volume_shadow_draw_all()
                 model_data+=24;
                 repeat(j, 4)
                 {
-                    if((*((unsigned char**) model_data)) != NULL && temp_character_bone_number[j+1] < 255)
+                    if((((unsigned char*) u32_to_ptr(*((unsigned int*) model_data)))) != NULL && temp_character_bone_number[j+1] < 255)
                     {
                         // Hand held weapons have 3 frames...  (should be 3 independent base models...)
                         //    Frame 0 is when holstered.
@@ -439,8 +439,8 @@ void volume_shadow_draw_all()
                                 break;
                         }
                         script_matrix_good_bone(temp_character_bone_number[j+1], temp_character_bone_frame[i], main_character_data[i]);
-                        render_generate_model_world_data(*((unsigned char**) model_data), frame, script_matrix, fourthbuffer);  // Generate new bone frame in fourthbuffer
-                        volume_rdy_character_shadow(*((unsigned char**) model_data), frame, fourthbuffer);
+                        render_generate_model_world_data(((unsigned char*) u32_to_ptr(*((unsigned int*) model_data))), frame, script_matrix, fourthbuffer);  // Generate new bone frame in fourthbuffer
+                        volume_rdy_character_shadow(((unsigned char*) u32_to_ptr(*((unsigned int*) model_data))), frame, fourthbuffer);
                     }
                     model_data+=24;
                 }
@@ -471,19 +471,19 @@ void volume_shadow_draw_all()
                 // Draw this character's shadow
                 frame = *((unsigned short*) (main_character_data[i]+178));
                 model_data = (main_character_data[i]+256);
-                volume_rdy_find_temp_stuff(*((unsigned char**) model_data), frame);
+                volume_rdy_find_temp_stuff(((unsigned char*) u32_to_ptr(*((unsigned int*) model_data))), frame);
 
                 // Main model
-                volume_rdy_character_shadow(*((unsigned char**) model_data), frame, temp_character_bone_frame[i]);
+                volume_rdy_character_shadow(((unsigned char*) u32_to_ptr(*((unsigned int*) model_data))), frame, temp_character_bone_frame[i]);
 
                 // Non-animated overlapped parts...  Arms, Head, etc...
                 model_data+=24;
                 frame = 0;
                 repeat(j, 7)
                 {
-                    if(*((unsigned char**) model_data) != NULL)
+                    if(((unsigned char*) u32_to_ptr(*((unsigned int*) model_data))) != NULL)
                     {
-                        volume_rdy_character_shadow(*((unsigned char**) model_data), frame, temp_character_bone_frame[i]);
+                        volume_rdy_character_shadow(((unsigned char*) u32_to_ptr(*((unsigned int*) model_data))), frame, temp_character_bone_frame[i]);
                     }
                     model_data+=24;
                 }
@@ -491,18 +491,18 @@ void volume_shadow_draw_all()
 
                 // Draw the animated eyes...
                 frame = *((unsigned short*) (main_character_data[i] + 182));
-                if(*((unsigned char**) model_data) != NULL)
+                if(((unsigned char*) u32_to_ptr(*((unsigned int*) model_data))) != NULL)
                 {
-                    volume_rdy_character_shadow(*((unsigned char**) model_data), frame, temp_character_bone_frame[i]);
+                    volume_rdy_character_shadow(((unsigned char*) u32_to_ptr(*((unsigned int*) model_data))), frame, temp_character_bone_frame[i]);
                 }
                 model_data+=24;
 
 
                 // Draw the animated mouth...
                 frame = *((unsigned short*) (main_character_data[i] + 184));
-                if(*((unsigned char**) model_data) != NULL)
+                if(((unsigned char*) u32_to_ptr(*((unsigned int*) model_data))) != NULL)
                 {
-                    volume_rdy_character_shadow(*((unsigned char**) model_data), frame, temp_character_bone_frame[i]);
+                    volume_rdy_character_shadow(((unsigned char*) u32_to_ptr(*((unsigned int*) model_data))), frame, temp_character_bone_frame[i]);
                 }
                 model_data+=24;
 
@@ -512,7 +512,7 @@ void volume_shadow_draw_all()
                 model_data+=24;
                 repeat(j, 4)
                 {
-                    if((*((unsigned char**) model_data)) != NULL && temp_character_bone_number[j+1] < 255)
+                    if((((unsigned char*) u32_to_ptr(*((unsigned int*) model_data)))) != NULL && temp_character_bone_number[j+1] < 255)
                     {
                         // Hand held weapons have 3 frames...  (should be 3 independent base models...)
                         //    Frame 0 is when holstered.
@@ -528,8 +528,8 @@ void volume_shadow_draw_all()
                                 break;
                         }
                         script_matrix_good_bone(temp_character_bone_number[j+1], temp_character_bone_frame[i], main_character_data[i]);
-                        render_generate_model_world_data(*((unsigned char**) model_data), frame, script_matrix, fourthbuffer);  // Generate new bone frame in fourthbuffer
-                        volume_rdy_character_shadow(*((unsigned char**) model_data), frame, fourthbuffer);
+                        render_generate_model_world_data(((unsigned char*) u32_to_ptr(*((unsigned int*) model_data))), frame, script_matrix, fourthbuffer);  // Generate new bone frame in fourthbuffer
+                        volume_rdy_character_shadow(((unsigned char*) u32_to_ptr(*((unsigned int*) model_data))), frame, fourthbuffer);
                     }
                     model_data+=24;
                 }

@@ -39,7 +39,7 @@ void ddd_generate_model_action_list(unsigned char* data)
     // <ZZ> This function generates an action list for a given RDY model.  Action list is a
     //      list of the first frame for each defined action, or FFFF if action unnavailable.
     unsigned char* frame_data;
-    unsigned char** frame_data_start;
+    unsigned int* frame_data_start;
     unsigned short* action_list;
     unsigned short num_bone_frame;
     unsigned short i, j;
@@ -52,7 +52,7 @@ void ddd_generate_model_action_list(unsigned char* data)
     action_list = (unsigned short*) data;
     data+=(ACTION_MAX<<1);
     data+=(MAX_DDD_SHADOW_TEXTURE);
-    frame_data_start =  (unsigned char**) (data+(num_base_model*20*DETAIL_LEVEL_MAX));
+    frame_data_start =  (unsigned int*) (data+(num_base_model*20*DETAIL_LEVEL_MAX));
 
 
     // Go through each action...
@@ -62,7 +62,7 @@ void ddd_generate_model_action_list(unsigned char* data)
         action_list[i] = 65535;
         repeat(j, num_bone_frame)
         {
-            frame_data = frame_data_start[j];
+            frame_data = u32p(frame_data_start[j]);
             if(*frame_data == i)
             {
                 action_list[i] = j;
@@ -78,7 +78,7 @@ void ddd_remove_data(unsigned char* data_block_start, unsigned int data_size, un
     // <ZZ> This function removes several bytes from a block of data, and scooches everything after
     //      back to fit...
     signed int bytes_to_move;
-    bytes_to_move = ((unsigned int) data_block_start)+data_size-((unsigned int) data_to_remove)-bytes_to_remove;
+    bytes_to_move = (signed int) (data_block_start+data_size-data_to_remove-bytes_to_remove);
     if(bytes_to_move > 0)
     {
         memmove(data_to_remove, data_to_remove+bytes_to_remove, bytes_to_move);
@@ -1219,7 +1219,7 @@ void ddd_strip_fan_geometry(unsigned short num_vertex, unsigned short num_tex_ve
 }
 
 //-----------------------------------------------------------------------------------------------
-void ddd_decode_base_model(unsigned char** olddata_spot, unsigned char** newdata_spot, unsigned char** newindex_spot, unsigned char* newdata_start, unsigned char detail_level, float scale)
+void ddd_decode_base_model(unsigned char** olddata_spot, unsigned char** newdata_spot, unsigned int* newindex_spot, unsigned char* newdata_start, unsigned char detail_level, float scale)
 {
     // <ZZ> This function helps out decode_ddd...
     unsigned char* olddata;
@@ -1323,7 +1323,7 @@ void ddd_decode_base_model(unsigned char** olddata_spot, unsigned char** newdata
             }
         }
         global_base_old_joint_start = olddata;
-        global_base_data_size = ((unsigned int) tempdata)-((unsigned int) subbuffer);
+        global_base_data_size = (unsigned int) (tempdata-subbuffer);
     }
 
 
@@ -1357,7 +1357,7 @@ void ddd_decode_base_model(unsigned char** olddata_spot, unsigned char** newdata
 
 
     // Write the header for the new, simplified base model...
-    *newindex_spot = newdata - ((unsigned int) newdata_start);  newindex_spot++;
+    *newindex_spot = (unsigned int) (newdata - newdata_start);  newindex_spot++;
     *((unsigned short*) newdata) = global_base_num_vertex;  newdata+=2;
     *((unsigned short*) newdata) = global_base_num_tex_vertex;  newdata+=2;
     *((unsigned short*) newdata) = num_joint;  newdata+=2;
@@ -1399,7 +1399,7 @@ void ddd_decode_base_model(unsigned char** olddata_spot, unsigned char** newdata
 
 
     // Write the new, simplified texture vertex data
-    *newindex_spot = newdata - ((unsigned int) newdata_start);  newindex_spot++;
+    *newindex_spot = (unsigned int) (newdata - newdata_start);  newindex_spot++;
     repeat(i, global_base_num_tex_vertex)
     {
         x = *((float*) tempdata);  tempdata+=4;
@@ -1411,7 +1411,7 @@ void ddd_decode_base_model(unsigned char** olddata_spot, unsigned char** newdata
 
 
     // Write the new, simplified texture/strip/fan data
-    *newindex_spot = newdata - ((unsigned int) newdata_start);  newindex_spot++;
+    *newindex_spot = (unsigned int) (newdata - newdata_start);  newindex_spot++;
     olddata = global_base_old_texture_start;
     triangle_data_start = newdata;
     repeat(i, MAX_DDD_TEXTURE)
@@ -1508,7 +1508,7 @@ void ddd_decode_base_model(unsigned char** olddata_spot, unsigned char** newdata
 
 
     // Copy the old joint data
-    *newindex_spot = newdata - ((unsigned int) newdata_start);  newindex_spot++;
+    *newindex_spot = (unsigned int) (newdata - newdata_start);  newindex_spot++;
     olddata = global_base_old_joint_start;
     repeat(i, num_joint)
     {
@@ -1519,7 +1519,7 @@ void ddd_decode_base_model(unsigned char** olddata_spot, unsigned char** newdata
 
 
     // Copy the old bone data
-    *newindex_spot = newdata - ((unsigned int) newdata_start);  newindex_spot++;
+    *newindex_spot = (unsigned int) (newdata - newdata_start);  newindex_spot++;
     repeat(i, num_bone)
     {
         *newdata = *olddata;  newdata++;  olddata++;
@@ -1605,7 +1605,7 @@ void ddd_decode_base_model(unsigned char** olddata_spot, unsigned char** newdata
 }
 
 //-----------------------------------------------------------------------------------------------
-void ddd_decode_bone_frame(unsigned char** olddata_spot, unsigned char** newdata_spot, unsigned char** newindex_spot, unsigned char* newdata_start, float scale)
+void ddd_decode_bone_frame(unsigned char** olddata_spot, unsigned char** newdata_spot, unsigned int* newindex_spot, unsigned char* newdata_start, float scale)
 {
     // <ZZ> This function helps out decode_ddd...
     unsigned char* olddata;
@@ -1630,7 +1630,7 @@ void ddd_decode_bone_frame(unsigned char** olddata_spot, unsigned char** newdata
     // Get the file positions from the main function...
     olddata = *olddata_spot;
     newdata = *newdata_spot;
-    *newindex_spot = newdata - ((unsigned int) newdata_start);
+    *newindex_spot = (unsigned int) (newdata - newdata_start);
 
 
     // Read the bone frame header...
@@ -1769,8 +1769,8 @@ signed char decode_ddd(unsigned char* index, unsigned char* filename)
     unsigned short flags;
     unsigned char num_base_model;
     unsigned short num_bone_frame;
-    unsigned char** new_base_model_offset_start;
-    unsigned char** new_bone_frame_offset_start;
+    unsigned int* new_base_model_offset_start;
+    unsigned int* new_bone_frame_offset_start;
     unsigned char external_bone_frame;
     unsigned char linkname[16];
     unsigned char* link_data;
@@ -1784,7 +1784,7 @@ signed char decode_ddd(unsigned char* index, unsigned char* filename)
 
 
     // Find the location of the file data, and its size...
-    data = (unsigned char*) sdf_read_unsigned_int(index);
+    data = (unsigned char*) sdf_read_ptr(index);
     size = sdf_read_unsigned_int(index+4) & 0x00FFFFFF;
     old_data_start = data;
 //global_ddd_file_start = data;
@@ -1839,7 +1839,7 @@ signed char decode_ddd(unsigned char* index, unsigned char* filename)
         num_bone_frame = 0;
         if(link_data)
         {
-            link_data = (unsigned char*) sdf_read_unsigned_int(link_data);
+            link_data = (unsigned char*) sdf_read_ptr(link_data);
             link_data+=6;
             num_bone_frame = sdf_read_unsigned_short(link_data);
         }
@@ -1851,7 +1851,7 @@ signed char decode_ddd(unsigned char* index, unsigned char* filename)
         data+=8;
     }
     // Offsets...  Fill in later...
-    new_base_model_offset_start = (unsigned char**) newdata;
+    new_base_model_offset_start = (unsigned int*) newdata;
     repeat(i, DETAIL_LEVEL_MAX)
     {
         repeat(j, num_base_model)
@@ -1863,7 +1863,7 @@ signed char decode_ddd(unsigned char* index, unsigned char* filename)
             *((unsigned int*) newdata) = 0;  newdata+=4;
         }
     }
-    new_bone_frame_offset_start = (unsigned char**) newdata;
+    new_bone_frame_offset_start = (unsigned int*) newdata;
     repeat(i, num_bone_frame)
     {
         *((unsigned int*) newdata) = 0;  newdata+=4;
@@ -1900,7 +1900,7 @@ signed char decode_ddd(unsigned char* index, unsigned char* filename)
 
 
     // Allocate memory for the new file...
-    newsize = ((unsigned int) newdata) - ((unsigned int) mainbuffer);
+    newsize = (unsigned int) (newdata-mainbuffer);
     actualsize = newsize;
     #ifdef DEVTOOL
         // Allocate extra memory for the modeler...
@@ -1916,7 +1916,7 @@ signed char decode_ddd(unsigned char* index, unsigned char* filename)
         index = sdf_get_new_index();
 
         // Write the index...
-        sdf_write_unsigned_int(index, (unsigned int) newdata);
+        sdf_write_ptr(index, newdata);
 //global_rdy_file_start = newdata;
         sdf_write_unsigned_int(index+4, newsize);
         *(index+4) = SDF_FILE_IS_RDY | SDF_FLAG_WAS_UPDATED;
@@ -1943,7 +1943,7 @@ signed char decode_ddd(unsigned char* index, unsigned char* filename)
         {
             repeat(k, 5)
             {
-                *((unsigned int*) data) += (unsigned int) newdata;  data+=4;
+                *((unsigned int*) data) += ptr_to_u32(newdata);  data+=4;
             }
         }
     }
@@ -1951,7 +1951,7 @@ signed char decode_ddd(unsigned char* index, unsigned char* filename)
     {
         repeat(i, num_bone_frame)
         {
-            *((unsigned int*) data) += (unsigned int) newdata;  data+=4;
+            *((unsigned int*) data) += ptr_to_u32(newdata);  data+=4;
         }
     }
 
@@ -2003,7 +2003,7 @@ void ddd_magic_update_thing(unsigned char mask)
             if((filetype & 15) == SDF_FILE_IS_RDY)
             {
                 // Set up frame pointers if the file is externally linked...
-                data = (unsigned char*) sdf_read_unsigned_int(index);
+                data = (unsigned char*) sdf_read_ptr(index);
                 start_data = data;
                 flags = *((unsigned short*) data);
                 if(flags & DDD_EXTERNAL_BONE_FRAMES)
@@ -2012,7 +2012,7 @@ void ddd_magic_update_thing(unsigned char mask)
                     ddd_data = sdf_find_filetype(filename, SDF_FILE_IS_DDD);
                     if(ddd_data)
                     {
-                        ddd_data = (unsigned char*) sdf_read_unsigned_int(ddd_data);
+                        ddd_data = (unsigned char*) sdf_read_ptr(ddd_data);
                         temp = ddd_data[20];
                         ddd_data[20] = 0;
                         sprintf(linkname, "%s", ddd_data+12);
@@ -2021,7 +2021,7 @@ void ddd_magic_update_thing(unsigned char mask)
                         if(link_data)
                         {
                             // Copy the frame list from one file to the other...
-                            link_data = (unsigned char*) sdf_read_unsigned_int(link_data);
+                            link_data = (unsigned char*) sdf_read_ptr(link_data);
                             num_bone_frame = *((unsigned short*) (data+4));
                             data+=data[3]*DETAIL_LEVEL_MAX*20;
                             data+=6;

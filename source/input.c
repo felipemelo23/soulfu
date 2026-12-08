@@ -551,8 +551,8 @@ void input_read(void)
                 }
                 else
                 {
-                    mouse_x = event.motion.x * virtual_x / screen_x;
-                    mouse_y = event.motion.y * virtual_y / screen_y;
+                    mouse_x = display_window_to_game_x(event.motion.x) * virtual_x / screen_x;
+                    mouse_y = display_window_to_game_y(event.motion.y) * virtual_y / screen_y;
                 }
                 break;
             case SDL_JOYAXISMOTION:
@@ -784,8 +784,8 @@ void input_read(void)
                 }
                 else
                 {
-                    mouse_x = event.motion.x * 400.0f / screen_x;
-                    mouse_y = event.motion.y * 300.0f / screen_y;
+                    mouse_x = display_window_to_game_x(event.motion.x) * 400.0f / screen_x;
+                    mouse_y = display_window_to_game_y(event.motion.y) * 300.0f / screen_y;
                 }
                 break;
             case SDL_JOYAXISMOTION:
@@ -882,8 +882,8 @@ void input_camera_controls(void)
 
                     // Keep the mouse in one spot...
                     SDL_WarpMouseInWindow(main_window,
-                        (Uint16) (mouse_last_x * screen_x / virtual_x),
-                        (Uint16) (mouse_last_y * screen_y / virtual_y));
+                        (Uint16) display_game_to_window_x(mouse_last_x * screen_x / virtual_x),
+                        (Uint16) display_game_to_window_y(mouse_last_y * screen_y / virtual_y));
                     mouse_x = mouse_last_x;
                     mouse_y = mouse_last_y;
                     // Flush out that last mouse event...
