@@ -58,3 +58,14 @@ Files to touch: `language/<NAME>.txt` (Latin-1, same 329 lines/numbering as `ENG
 - The font (`=ASCII.PCX`) has accented lowercase letters (Latin-1 0xE0-0xFF) but no accented capitals
   (0xC0-0xDF): don't start words with accented capitals.
 - The selected language is byte 67 of `~/.soulfu/CONFIG.DAT`.
+
+## High resolution and HD textures
+
+- Resolutions: `screen_sizes_xy` in `source/soulfu.c` (slot 15 = `{0,0}` = native desktop size); the list shown in
+  `datadir/WSETTING.SRC` is built with `StringAppend` because `ssc` limits a string literal to ~126 characters.
+- The window is HiDPI (`SDL_WINDOW_ALLOW_HIGHDPI`); Native uses `SDL_WINDOW_FULLSCREEN_DESKTOP` so the drawable is 2x on Retina.
+  Anisotropic filtering (max 16x) is applied only to textures without a color key.
+- Textures (`datadir/*.JPG`, color-keyed `=*.PCX` sprites, `=ASCII.PCX`) were upscaled with Real-ESRGAN
+  (`realesrgan-x4plus-anime`, 4x, capped at 512 because the loader rejects larger textures). Originals are in git history.
+  Sprites keep their color key (pixel 0,0, in palette index 255) and the mask was rebuilt at high resolution.
+- Not upscaled on purpose: window UI (`=WIN*`), flags, `=NET*`, and map tiles `=MP*` (tiling textures would show seams).
