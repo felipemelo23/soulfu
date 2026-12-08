@@ -1930,17 +1930,17 @@ unsigned char render_insert_tex_vertex(unsigned char* data, unsigned short frame
     if(amount_to_add != 0)
     {
         // Update all base model pointers at start of file
-        ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_to_add;  data+=4;
-        ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_to_add;  data+=4;
-        ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_to_add;  data+=4;
+        *((unsigned int*) data) += amount_to_add;  data+=4;
+        *((unsigned int*) data) += amount_to_add;  data+=4;
+        *((unsigned int*) data) += amount_to_add;  data+=4;
         base_model++;
         while(base_model < num_base_model)
         {
-            ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_to_add;  data+=4;
-            ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_to_add;  data+=4;
-            ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_to_add;  data+=4;
-            ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_to_add;  data+=4;
-            ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_to_add;  data+=4;
+            *((unsigned int*) data) += amount_to_add;  data+=4;
+            *((unsigned int*) data) += amount_to_add;  data+=4;
+            *((unsigned int*) data) += amount_to_add;  data+=4;
+            *((unsigned int*) data) += amount_to_add;  data+=4;
+            *((unsigned int*) data) += amount_to_add;  data+=4;
             base_model++;
         }
 
@@ -1950,7 +1950,7 @@ unsigned char render_insert_tex_vertex(unsigned char* data, unsigned short frame
         {
             repeat(i, num_bone_frame)
             {
-                ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_to_add;  data+=4;
+                *((unsigned int*) data) += amount_to_add;  data+=4;
             }
         }
         return TRUE;
@@ -5345,16 +5345,16 @@ unsigned char render_insert_triangle(unsigned char* data, unsigned short frame, 
     if(amount_added != 0)
     {
         // Update all base model pointers at start of file
-        ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_added;  data+=4;
-        ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_added;  data+=4;
+        *((unsigned int*) data) += amount_added;  data+=4;
+        *((unsigned int*) data) += amount_added;  data+=4;
         base_model++;
         while(base_model < num_base_model)
         {
-            ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_added;  data+=4;
-            ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_added;  data+=4;
-            ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_added;  data+=4;
-            ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_added;  data+=4;
-            ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_added;  data+=4;
+            *((unsigned int*) data) += amount_added;  data+=4;
+            *((unsigned int*) data) += amount_added;  data+=4;
+            *((unsigned int*) data) += amount_added;  data+=4;
+            *((unsigned int*) data) += amount_added;  data+=4;
+            *((unsigned int*) data) += amount_added;  data+=4;
             base_model++;
         }
 
@@ -5364,7 +5364,7 @@ unsigned char render_insert_triangle(unsigned char* data, unsigned short frame, 
         {
             repeat(i, num_bone_frame)
             {
-                ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_added;  data+=4;
+                *((unsigned int*) data) += amount_added;  data+=4;
             }
         }
         return TRUE;
@@ -5447,18 +5447,18 @@ unsigned char render_insert_vertex(unsigned char* data, unsigned short frame, fl
 
 
             // Update all base model pointers at start of file
-            ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += 64;  data+=4;
-            ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += 64;  data+=4;
-            ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += 64;  data+=4;
-            ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += 64;  data+=4;
+            *((unsigned int*) data) += 64;  data+=4;
+            *((unsigned int*) data) += 64;  data+=4;
+            *((unsigned int*) data) += 64;  data+=4;
+            *((unsigned int*) data) += 64;  data+=4;
             base_model++;
             while(base_model < num_base_model)
             {
-                ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += 64;  data+=4;
-                ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += 64;  data+=4;
-                ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += 64;  data+=4;
-                ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += 64;  data+=4;
-                ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += 64;  data+=4;
+                *((unsigned int*) data) += 64;  data+=4;
+                *((unsigned int*) data) += 64;  data+=4;
+                *((unsigned int*) data) += 64;  data+=4;
+                *((unsigned int*) data) += 64;  data+=4;
+                *((unsigned int*) data) += 64;  data+=4;
                 base_model++;
             }
 
@@ -5468,7 +5468,7 @@ unsigned char render_insert_vertex(unsigned char* data, unsigned short frame, fl
             {
                 repeat(i, num_bone_frame)
                 {
-                    ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += 64;  data+=4;
+                    *((unsigned int*) data) += 64;  data+=4;
                 }
             }
 
@@ -5569,18 +5569,18 @@ unsigned char render_insert_vertex(unsigned char* data, unsigned short frame, fl
 
 
                 // Update all base model pointers at start of file
-                ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) -= 64;  data+=4;
-                ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) -= 64;  data+=4;
-                ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) -= amount_removed;  data+=4;
-                ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) -= amount_removed;  data+=4;
+                *((unsigned int*) data) -= 64;  data+=4;
+                *((unsigned int*) data) -= 64;  data+=4;
+                *((unsigned int*) data) -= amount_removed;  data+=4;
+                *((unsigned int*) data) -= amount_removed;  data+=4;
                 base_model++;
                 while(base_model < num_base_model)
                 {
-                    ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) -= amount_removed;  data+=4;
-                    ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) -= amount_removed;  data+=4;
-                    ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) -= amount_removed;  data+=4;
-                    ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) -= amount_removed;  data+=4;
-                    ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) -= amount_removed;  data+=4;
+                    *((unsigned int*) data) -= amount_removed;  data+=4;
+                    *((unsigned int*) data) -= amount_removed;  data+=4;
+                    *((unsigned int*) data) -= amount_removed;  data+=4;
+                    *((unsigned int*) data) -= amount_removed;  data+=4;
+                    *((unsigned int*) data) -= amount_removed;  data+=4;
                     base_model++;
                 }
 
@@ -5590,7 +5590,7 @@ unsigned char render_insert_vertex(unsigned char* data, unsigned short frame, fl
                 {
                     repeat(i, num_bone_frame)
                     {
-                        ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) -= amount_removed;  data+=4;
+                        *((unsigned int*) data) -= amount_removed;  data+=4;
                     }
                 }
                 return TRUE;
@@ -6201,11 +6201,11 @@ repeat(j, num_bone)
         base_model++;
         while(base_model < num_base_model)
         {
-            ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_to_add;  data+=4;
-            ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_to_add;  data+=4;
-            ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_to_add;  data+=4;
-            ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_to_add;  data+=4;
-            ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_to_add;  data+=4;
+            *((unsigned int*) data) += amount_to_add;  data+=4;
+            *((unsigned int*) data) += amount_to_add;  data+=4;
+            *((unsigned int*) data) += amount_to_add;  data+=4;
+            *((unsigned int*) data) += amount_to_add;  data+=4;
+            *((unsigned int*) data) += amount_to_add;  data+=4;
             base_model++;
         }
 
@@ -6213,7 +6213,7 @@ repeat(j, num_bone)
         // Update bone frame pointers...
         repeat(i, num_bone_frame)
         {
-            ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += amount_to_add;  data+=4;
+            *((unsigned int*) data) += amount_to_add;  data+=4;
         }
 
 
@@ -6350,15 +6350,15 @@ log_message("INFO:   ");
 
             // Update all base model pointers at start of file
             data+=12;
-            ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += 4;  data+=4;
+            *((unsigned int*) data) += 4;  data+=4;
             base_model++;
             while(base_model < num_base_model)
             {
-                ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += 4;  data+=4;
-                ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += 4;  data+=4;
-                ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += 4;  data+=4;
-                ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += 4;  data+=4;
-                ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += 4;  data+=4;
+                *((unsigned int*) data) += 4;  data+=4;
+                *((unsigned int*) data) += 4;  data+=4;
+                *((unsigned int*) data) += 4;  data+=4;
+                *((unsigned int*) data) += 4;  data+=4;
+                *((unsigned int*) data) += 4;  data+=4;
                 base_model++;
             }
 
@@ -6366,7 +6366,7 @@ log_message("INFO:   ");
             // Update bone frame pointers...
             repeat(i, num_bone_frame)
             {
-                ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) += 4;  data+=4;
+                *((unsigned int*) data) += 4;  data+=4;
             }
 log_message("INFO:   Done with insert_joint");
             return TRUE;
@@ -6417,15 +6417,15 @@ log_message("INFO:   Deleting joint %d", joint_to_remove);
 
                     // Update all base model pointers at start of file
                     data+=12;
-                    ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) -= 4;  data+=4;
+                    *((unsigned int*) data) -= 4;  data+=4;
                     base_model++;
                     while(base_model < num_base_model)
                     {
-                        ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) -= 4;  data+=4;
-                        ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) -= 4;  data+=4;
-                        ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) -= 4;  data+=4;
-                        ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) -= 4;  data+=4;
-                        ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) -= 4;  data+=4;
+                        *((unsigned int*) data) -= 4;  data+=4;
+                        *((unsigned int*) data) -= 4;  data+=4;
+                        *((unsigned int*) data) -= 4;  data+=4;
+                        *((unsigned int*) data) -= 4;  data+=4;
+                        *((unsigned int*) data) -= 4;  data+=4;
                         base_model++;
                     }
 
@@ -6433,7 +6433,7 @@ log_message("INFO:   Deleting joint %d", joint_to_remove);
                     // Update bone frame pointers...
                     repeat(i, num_bone_frame)
                     {
-                        ((unsigned char*) u32_to_ptr(*((unsigned int*) data))) -= 4;  data+=4;
+                        *((unsigned int*) data) -= 4;  data+=4;
                     }
 
 
@@ -7761,7 +7761,7 @@ unsigned char render_insert_base_model(unsigned char* data, unsigned short frame
     bone_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) (base_model_data+16))));
     base_model_data = ((unsigned char*) u32_to_ptr(*((unsigned int*) (base_model_data))));
     num_bone = *((unsigned short*) (base_model_data+6));
-    size = ((unsigned int) bone_data) - ((unsigned int) base_model_data);
+    size = (unsigned int) (bone_data - base_model_data);
     size += num_bone*9;
     num_line = *((unsigned short*) (base_model_data+size));
     size += (num_line*8)+2;
@@ -8074,7 +8074,7 @@ log_message("INFO:     Added bone frame pointer for frame %d", frame);
                 while(frame < num_bone_frame)
                 {
 log_message("INFO:     Pushed back pointer for frame %d by size", frame);
-                    ((unsigned char*) u32_to_ptr(*((unsigned int*) frame_data))) += size;  frame_data+=4;
+                    *((unsigned int*) frame_data) += size;  frame_data+=4;
                     frame++;
                 }
 
@@ -8088,11 +8088,11 @@ log_message("INFO:     Pushed back pointer for frame %d by size", frame);
                     repeat(j, num_base_model)
                     {
 log_message("INFO:     Pushed base %d, Detail %d, back by 4", j, i);
-                        ((unsigned char*) u32_to_ptr(*((unsigned int*) base_model_data))) += 4;  base_model_data+=4;
-                        ((unsigned char*) u32_to_ptr(*((unsigned int*) base_model_data))) += 4;  base_model_data+=4;
-                        ((unsigned char*) u32_to_ptr(*((unsigned int*) base_model_data))) += 4;  base_model_data+=4;
-                        ((unsigned char*) u32_to_ptr(*((unsigned int*) base_model_data))) += 4;  base_model_data+=4;
-                        ((unsigned char*) u32_to_ptr(*((unsigned int*) base_model_data))) += 4;  base_model_data+=4;
+                        *((unsigned int*) base_model_data) += 4;  base_model_data+=4;
+                        *((unsigned int*) base_model_data) += 4;  base_model_data+=4;
+                        *((unsigned int*) base_model_data) += 4;  base_model_data+=4;
+                        *((unsigned int*) base_model_data) += 4;  base_model_data+=4;
+                        *((unsigned int*) base_model_data) += 4;  base_model_data+=4;
                     }
                 }
 
@@ -8103,7 +8103,7 @@ log_message("INFO:     Pushed base %d, Detail %d, back by 4", j, i);
                 repeat(frame, num_bone_frame)
                 {
 log_message("INFO:     Pushed back frame %d by 4", frame);
-                    ((unsigned char*) u32_to_ptr(*((unsigned int*) frame_data))) += 4;  frame_data+=4;
+                    *((unsigned int*) frame_data) += 4;  frame_data+=4;
                 }
 
 
@@ -8130,7 +8130,7 @@ log_message("INFO:     Pushed back frame %d by 4", frame);
             {
                 while(frame < num_bone_frame)
                 {
-                    ((unsigned char*) u32_to_ptr(*((unsigned int*) frame_data))) -= size;  frame_data+=4;
+                    *((unsigned int*) frame_data) -= size;  frame_data+=4;
                     frame++;
                 }
 
@@ -8143,11 +8143,11 @@ log_message("INFO:     Pushed back frame %d by 4", frame);
                 {
                     repeat(j, num_base_model)
                     {
-                        ((unsigned char*) u32_to_ptr(*((unsigned int*) base_model_data))) -= 4;  base_model_data+=4;
-                        ((unsigned char*) u32_to_ptr(*((unsigned int*) base_model_data))) -= 4;  base_model_data+=4;
-                        ((unsigned char*) u32_to_ptr(*((unsigned int*) base_model_data))) -= 4;  base_model_data+=4;
-                        ((unsigned char*) u32_to_ptr(*((unsigned int*) base_model_data))) -= 4;  base_model_data+=4;
-                        ((unsigned char*) u32_to_ptr(*((unsigned int*) base_model_data))) -= 4;  base_model_data+=4;
+                        *((unsigned int*) base_model_data) -= 4;  base_model_data+=4;
+                        *((unsigned int*) base_model_data) -= 4;  base_model_data+=4;
+                        *((unsigned int*) base_model_data) -= 4;  base_model_data+=4;
+                        *((unsigned int*) base_model_data) -= 4;  base_model_data+=4;
+                        *((unsigned int*) base_model_data) -= 4;  base_model_data+=4;
                     }
                 }
 
@@ -8157,7 +8157,7 @@ log_message("INFO:     Pushed back frame %d by 4", frame);
                 frame_data = frame_data_start;
                 repeat(frame, num_bone_frame)
                 {
-                    ((unsigned char*) u32_to_ptr(*((unsigned int*) frame_data))) -= 4;  frame_data+=4;
+                    *((unsigned int*) frame_data) -= 4;  frame_data+=4;
                 }
 
 

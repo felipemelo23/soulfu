@@ -169,7 +169,7 @@ make
 + As noted above, AI has been improved significantly. Your helpers can now fight a bit better against bumpy enemies (like rats or slimes). Apprentices can cast spells in an intelligent manner. Some TALK commands are implemented, e.g. hold your ground, charge, follow, go to the nearest door. The work is in progress, so expect even more changes.
 + Background music has been enabled. It was already there, composed by Aaron.
 + Support for resolutions up to 1920x1080. No stretching, no black stripes.
-+ Rough translation to French, German, Italian and Spanish made with DeepL. Polish translation is much better as I speak Polish natively. Polish language-specific font characters have been added. Not all text has been translated, though.
++ Rough translation to French, German, Italian and Spanish made with DeepL. Polish translation is much better as I speak Polish natively. Brazilian Portuguese translation has been added too (the game font has no accented capital letters, so the texts avoid them). Polish language-specific font characters have been added. Not all text has been translated, though.
 + Elf has been rebalanced. The initial HP, strength and intelligence have been lowered. Taming, especially mountable monsters, is easier. The bow equipped initially by Elf is magical.
 + Some bug fixing has been done around G'nome Copter. Now it can be built by G'nome at intelligence of 30.
 + Port to SDL2.

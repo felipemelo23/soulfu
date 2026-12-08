@@ -502,7 +502,8 @@ if(map_room_data[map_current_room][13] & MAP_ROOM_FLAG_OUTSIDE) {
           "-Pausado-",
           "-Percepito-",
           "-Paused-",
-          "-Pauza-"
+          "-Pauza-",
+          "-Pausado-"
         };
         int len = strlen(translated_paused[user_language]);
         display_string(translated_paused[user_language], (virtual_x - (len * 15.0f)) / 2, 15.0f, 15.0f);
