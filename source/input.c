@@ -80,6 +80,24 @@ unsigned char joystick_button_pressed[MAX_JOYSTICK][MAX_JOYSTICK_BUTTON];
 unsigned char joystick_button_unpressed[MAX_JOYSTICK][MAX_JOYSTICK_BUTTON];
 unsigned char joystick_button_down[MAX_JOYSTICK][MAX_JOYSTICK_BUTTON];
 float joystick_position_xy[MAX_JOYSTICK][2];    // -1.0 to 1.0...
+unsigned char joystick_is_gamepad[MAX_JOYSTICK];  // TRUE if opened as an SDL_GameController (buttons use GP_BTN_* indices)...
+int joystick_instance_id[MAX_JOYSTICK];         // SDL instance id of each open gamepad (-1 if none)...
+float joystick_camera_xy[MAX_JOYSTICK][2];      // Gamepad right stick, -1.0 to 1.0...
+unsigned char joystick_trigger_down[MAX_JOYSTICK][2];  // Gamepad LT, RT...
+// Fixed gamepad action buttons, in PLAYER_DEVICE_BUTTON_LEFT, RIGHT, SPECIAL1, SPECIAL2, ITEMS order...
+// Left weapon = ZL (left trigger), right weapon = ZR (right trigger), jump = B, action = A.  X, Y and the Items slot have
+// no button (D-pad down is the inventory button)...
+static const unsigned char gp_action_button[5] = { GP_BTN_LT, GP_BTN_RT, GP_BTN_B, GP_BTN_A, 255 };
+unsigned char player_device_map_pressed = FALSE;  // Gamepad Back (Select) just pressed: open/close the map...
+unsigned char player_device_panel_pressed[MAX_LOCAL_PLAYER][4];  // Gamepad D-pad left, right, up, down just pressed...
+void gamepad_open(int device_index, int slot);
+void gamepad_close(int slot);
+void gamepad_release_all(int slot);
+int gamepad_slot_from_instance(int instance_id);
+int gamepad_handle_event(SDL_Event* event);
+extern unsigned char gp_ui_mouse_moved;
+extern unsigned char gp_ui_active;
+extern unsigned char gp_ui_cursor;
 
 
 //-------------------------------------------------------------------------------------------
@@ -153,7 +171,14 @@ void input_free_joysticks(void)
     {
         if(joystick_structure[i] != NULL)
         {
-            SDL_JoystickClose(joystick_structure[i]);
+            if(joystick_is_gamepad[i])
+            {
+                SDL_GameControllerClose(joystick_structure[i]);
+            }
+            else
+            {
+                SDL_JoystickClose(joystick_structure[i]);
+            }
         }
     }
 }
@@ -211,15 +236,39 @@ void input_update(void)
     }
 
 
+    // Gamepad Back button (Select) opens the map...
+    player_device_map_pressed = FALSE;
+    repeat(i, MAX_JOYSTICK)
+    {
+        if(joystick_is_gamepad[i] && joystick_button_pressed[i][GP_BTN_BACK] && !gp_ui_active)
+        {
+            player_device_map_pressed = TRUE;
+        }
+    }
+
+
     // For player controls...
     repeat(i, MAX_LOCAL_PLAYER)
     {
         player_device_inventory_toggle[i] = FALSE;
         player_device_inventory_down[i] = FALSE;
+        repeat(j, 4)
+        {
+            player_device_panel_pressed[i][j] = FALSE;
+        }
         if(player_device_type[i] > 1)
         {
             // Joystick controls...
             joystick = (player_device_type[i]-2) & (MAX_JOYSTICK-1);
+            if(joystick_is_gamepad[joystick])
+            {
+                player_device_panel_pressed[i][0] = joystick_button_pressed[joystick][GP_BTN_DLEFT];
+                player_device_panel_pressed[i][1] = joystick_button_pressed[joystick][GP_BTN_DRIGHT];
+                player_device_panel_pressed[i][2] = joystick_button_pressed[joystick][GP_BTN_DUP];
+                // D-pad down is another inventory button (same as LB)...
+                player_device_inventory_toggle[i] |= joystick_button_pressed[joystick][GP_BTN_DDOWN];
+                player_device_inventory_down[i] |= joystick_button_down[joystick][GP_BTN_DDOWN];
+            }
             player_device_xy[i][X] = joystick_position_xy[joystick][X];
             player_device_xy[i][Y] = joystick_position_xy[joystick][Y];
 
@@ -227,7 +276,7 @@ void input_update(void)
             // Fill in button presses...  Only set 'em (don't unset 'em here...  unset when used...)
             repeat(j, 4)
             {
-                button = player_device_button[i][j];
+                button = joystick_is_gamepad[joystick] ? gp_action_button[j] : player_device_button[i][j];
                 player_device_button_pressed[i][j] = FALSE;
                 player_device_button_unpressed[i][j] = FALSE;
                 if(button < MAX_JOYSTICK_BUTTON)
@@ -240,7 +289,7 @@ void input_update(void)
                     player_device_button_unpressed[i][j] |= joystick_button_unpressed[joystick][button];
                 }
             }
-            button = player_device_button[i][PLAYER_DEVICE_BUTTON_ITEMS];
+            button = joystick_is_gamepad[joystick] ? gp_action_button[PLAYER_DEVICE_BUTTON_ITEMS] : player_device_button[i][PLAYER_DEVICE_BUTTON_ITEMS];
             if(button < MAX_JOYSTICK_BUTTON)
             {
                 player_device_inventory_toggle[i] = joystick_button_pressed[joystick][button];
@@ -304,6 +353,26 @@ void input_update(void)
                 }
             }
         }
+        if(player_device_type[i] > 1 && (gp_ui_active || gp_ui_cursor) && joystick_is_gamepad[(player_device_type[i]-2) & (MAX_JOYSTICK-1)])
+        {
+            // A menu (or the free cursor) is using the gamepad...  Don't attack, use items...  And in a menu don't walk either...
+            if(gp_ui_active)
+            {
+                player_device_xy[i][X] = 0.0f;
+                player_device_xy[i][Y] = 0.0f;
+            }
+            repeat(j, 4)
+            {
+                player_device_button_pressed[i][j] = FALSE;
+                player_device_button_unpressed[i][j] = FALSE;
+            }
+            player_device_inventory_toggle[i] = FALSE;
+            player_device_inventory_down[i] = FALSE;
+            repeat(j, 4)
+            {
+                player_device_panel_pressed[i][j] = FALSE;
+            }
+        }
         player_device_button_pressed_copy[i][0] = player_device_button_pressed[i][0];
         player_device_button_pressed_copy[i][1] = player_device_button_pressed[i][1];
         player_device_button_pressed_copy[i][2] = player_device_button_pressed[i][2];
@@ -360,8 +429,14 @@ void input_setup(void)
     repeat(i, MAX_JOYSTICK)
     {
         joystick_structure[i] = NULL;
+        joystick_is_gamepad[i] = FALSE;
+        joystick_instance_id[i] = -1;
         joystick_position_xy[i][X] = 0.0f;
         joystick_position_xy[i][Y] = 0.0f;
+        joystick_camera_xy[i][X] = 0.0f;
+        joystick_camera_xy[i][Y] = 0.0f;
+        joystick_trigger_down[i][0] = FALSE;
+        joystick_trigger_down[i][1] = FALSE;
         repeat(j, MAX_JOYSTICK_BUTTON)
         {
             joystick_button_pressed[i][j] = FALSE;
@@ -378,8 +453,15 @@ void input_setup(void)
     {
         if(i < MAX_JOYSTICK)
         {
-            joystick_structure[i] = SDL_JoystickOpen(i);
-            log_message("INFO:     %d...  %s", i, SDL_JoystickName(joystick_structure[i]));
+            if(SDL_IsGameController(i))
+            {
+                gamepad_open(i, i);
+            }
+            else
+            {
+                joystick_structure[i] = SDL_JoystickOpen(i);
+                log_message("INFO:     %d...  %s", i, SDL_JoystickName(joystick_structure[i]));
+            }
         }
     }
     atexit(input_free_joysticks);
@@ -486,6 +568,10 @@ void input_read(void)
     // Handle events that we've gotten since last update...
     while(SDL_PollEvent(&event))
     {
+        if(gamepad_handle_event(&event))
+        {
+            continue;
+        }
         switch(event.type)
         {
             case SDL_KEYDOWN:
@@ -541,6 +627,7 @@ void input_read(void)
                 quitgame = TRUE;
                 break;
             case SDL_MOUSEMOTION:
+                gp_ui_mouse_moved = TRUE;
                 mouse_idle_timer = 0;
                 if(display_full_screen)
                 {
@@ -556,6 +643,7 @@ void input_read(void)
                 }
                 break;
             case SDL_JOYAXISMOTION:
+                if(gamepad_slot_from_instance(event.jaxis.which) >= 0) { break; }
                 if(event.jaxis.which < MAX_JOYSTICK)
                 {
                     if(event.jaxis.axis == X || event.jaxis.axis == Y)
@@ -573,6 +661,7 @@ void input_read(void)
                 }    
                 break;
             case SDL_JOYBUTTONUP:
+                if(gamepad_slot_from_instance(event.jbutton.which) >= 0) { break; }
                 if(event.jbutton.which < MAX_JOYSTICK)
                 {
                     if(event.jbutton.button < MAX_JOYSTICK_BUTTON)
@@ -583,6 +672,7 @@ void input_read(void)
                 }
                 break;
             case SDL_JOYBUTTONDOWN:
+                if(gamepad_slot_from_instance(event.jbutton.which) >= 0) { break; }
                 if(event.jbutton.which < MAX_JOYSTICK)
                 {
                     if(event.jbutton.button < MAX_JOYSTICK_BUTTON)
@@ -978,6 +1068,34 @@ void input_camera_controls(void)
             {
                 // Yup...  Check buttons
                 joystick = player_device_type[i] - PLAYER_DEVICE_JOYSTICK_1;
+
+
+                if(joystick_is_gamepad[joystick])
+                {
+                    // Gamepad...  Right stick rotates and tilts (same directions as dragging the mouse), LB/RB zoom...
+                    if(!gp_ui_active && !gp_ui_cursor)
+                    {
+                        camera_rotation_add_xy[X] -= (signed int) (joystick_camera_xy[joystick][X] * 3.0f * CAMERA_ROTATION_RATE * main_frame_skip);
+                        camera_rotation_add_xy[Y] -= (signed int) (joystick_camera_xy[joystick][Y] * 3.0f * CAMERA_ROTATION_RATE * main_frame_skip);
+                    }
+                    if(joystick_button_down[joystick][GP_BTN_LB])
+                    {
+                        camera_to_distance -= (CAMERA_ZOOM_RATE*main_frame_skip);
+                        if(camera_to_distance < MIN_CAMERA_DISTANCE)
+                        {
+                            camera_to_distance = MIN_CAMERA_DISTANCE;
+                        }
+                    }
+                    if(joystick_button_down[joystick][GP_BTN_RB])
+                    {
+                        camera_to_distance += (CAMERA_ZOOM_RATE*main_frame_skip);
+                        if(camera_to_distance > MAX_CAMERA_DISTANCE)
+                        {
+                            camera_to_distance = MAX_CAMERA_DISTANCE;
+                        }
+                    }
+                    continue;
+                }
 
 
                 // Zoom in button...

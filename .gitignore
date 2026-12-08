@@ -12,3 +12,4 @@ CONFIG.DAT
 *.res
 datadir/*.LAN
 .aider*
+tests/test_gamepad_logic

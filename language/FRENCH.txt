@@ -255,7 +255,7 @@ Déplacer
 255 Réservé
 256 Réservé
 257 Réservé
-258 Réservé
+Curseur:
 259 Réservé
 "Tous les animaux sont égaux, mais certains sont plus égaux que d'autres." -George_Orwell
 "Les ruses et la trahison sont la pratique des imbéciles, qui n'ont pas le sens de l'honnêteté." -Benjamin_Franklin

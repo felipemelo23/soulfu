@@ -404,13 +404,13 @@ int WindowYesBox(int value, float x, float y)
   int click
 
   if(value)
-    click = WindowImage(x, y, 1.0, 1.0, "FILE:WINYABOX.RGB", NULL, 0)
+    click = WindowImage(x, y, 1.0, 1.0, "FILE:WINYABOX.RGB", 1, 0)
     if(click == 255)
       ButtonSound()
       return 0
     return 1
   else
-    click = WindowImage(x, y, 1.0, 1.0, "FILE:WINNOBOX.RGB", NULL, 0)
+    click = WindowImage(x, y, 1.0, 1.0, "FILE:WINNOBOX.RGB", 1, 0)
     if(click == 255)
       ButtonSound()
       return 1
@@ -894,10 +894,10 @@ int ButtonImage(int value, float x, float y, float w, float h, int tag)
   float length
   length = StringLength(tag)
   if(value < 250)
-    value = WindowImage(x, y, w, h, "FILE:BUTTON.RGB", NULL, 0)
+    value = WindowImage(x, y, w, h, "FILE:BUTTON.RGB", 1, 0)
     WindowString(WHITE, x+(w-length)*0.5, y+((h-1.0)*0.5), tag)
   else
-    WindowImage(x+w, y+h, -w, -h, "FILE:BUTTON.RGB", NULL, 0)
+    WindowImage(x+w, y+h, -w, -h, "FILE:BUTTON.RGB", 1, 0)
     WindowString(WHITE, x+((w-length)*0.5)+0.2, y+((h-0.6)*0.5), tag)
     value--
   return value

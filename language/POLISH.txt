@@ -255,7 +255,7 @@ Ruch
 255 Reserved
 256 Reserved
 257 Reserved
-258 Reserved
+Kursor :
 Pomi‘ czo”Ûwk“
 "Wszystkie zwierzeta sa rowne, ale niektore sa rowniejsze od innych." -George_Orwell
 "Sztuczki i zdrady to domena glupcow, ktorzy nie maja dosc rozumu, by byc uczciwymi." -Benjamin_Franklin

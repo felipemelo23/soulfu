@@ -43,7 +43,7 @@
 #define button1   self.stat05h
 #define shop_x    self.stat06w
 #define shop_y    self.stat07w
-// stat08w unused
+#define pad_panel self.stat08w  // TRUE while a gamepad D-pad panel (gem0-gem2) is being shown...
 // stat09w unused
 // stat10w unused
 #define icon_from self.stat11w
@@ -1069,6 +1069,7 @@ Spawn()
   gem1 = FALSE
   gem2 = FALSE
   gem3 = FALSE
+  pad_panel = FALSE
   timer = 0
   icon_pick = 224
   icon_drag = 0
@@ -1279,7 +1280,7 @@ Refresh()
   int    blue_green, alpha
   int    last_object, last_item, last_script, worked, item_type, target, index
   int    lowy, highy, mode, curroom, script_file, temp
-  int    statmax
+  int    statmax, panel_hit
   float  disx, disy
   float  x, y, ypos, size
 
@@ -1425,6 +1426,50 @@ Refresh()
 
 
 
+    // Gamepad D-pad panel shortcuts...  Left/Right/Up open gem0/gem1/gem2 (D-pad Down is the inventory button, handled by the code below)...
+    if(!shop_on)
+      panel_hit = 0
+      if(SystemGet(SYS_LOCALPLAYERINPUT, player, PLAYER_DEVICE_BUTTON_PANEL_LEFT))
+        panel_hit = 1
+      if(SystemGet(SYS_LOCALPLAYERINPUT, player, PLAYER_DEVICE_BUTTON_PANEL_RIGHT))
+        panel_hit = 2
+      if(SystemGet(SYS_LOCALPLAYERINPUT, player, PLAYER_DEVICE_BUTTON_PANEL_UP))
+        panel_hit = 3
+      if(panel_hit > 0)
+        ButtonSound()
+        garbage_timer = 255
+        if((panel_hit == 1 && gem0) || (panel_hit == 2 && gem1) || (panel_hit == 3 && gem2))
+          // Close panels...
+          gem0 = FALSE
+          gem1 = FALSE
+          gem2 = FALSE
+          gem3 = FALSE
+          pad_panel = FALSE
+        else
+          gem0 = FALSE
+          gem1 = FALSE
+          gem2 = FALSE
+          gem3 = FALSE
+          if(panel_hit == 1)
+            gem0 = TRUE
+          if(panel_hit == 2)
+            gem1 = TRUE
+          if(panel_hit == 3)
+            gem2 = TRUE
+          pad_panel = TRUE
+          if(!joy_mode)
+            joy_mode = TRUE
+            joy_timer = 0
+            SystemSet(SYS_LOCALPLAYERINPUT, player, 0, FALSE)
+            TargetUnpressAll(binding)
+          if(gem0 && binding.statpts > 0)
+            // Level up access...
+            joy_x = 0
+            joy_y = 0
+        JustifyVertical(self, TRUE)
+
+
+
     // Inventory access with keyboard/joystick...  Can you say funky?
     if(SystemGet(SYS_LOCALPLAYERINPUT, player, PLAYER_DEVICE_BUTTON_ITEMS) && spawn_delay == 0)
       if(shop_on && gem3)
@@ -1518,7 +1563,9 @@ Refresh()
             garbage_timer = 255
             JustifyVertical(self, TRUE)
     else
-      if(joy_mode && !gem3 && !shop_on && (binding.statpts == 0 || !gem0))
+      if(!gem0 && !gem1 && !gem2)
+        pad_panel = FALSE
+      if(joy_mode && !gem3 && !shop_on && !pad_panel && (binding.statpts == 0 || !gem0))
         gem0 = FALSE
         gem1 = FALSE
         gem2 = FALSE

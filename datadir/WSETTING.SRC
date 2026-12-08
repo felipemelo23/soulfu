@@ -13,6 +13,7 @@
 #define fastandugly_on    self.stat09l
 #define flip_pan_on       self.stat09h
 #define skip_intro_on     self.stat10l
+#define cursor_speed      self.stat10h
 
 //-----------------------------------------------------------------------
 Spawn()
@@ -30,6 +31,9 @@ Spawn()
   pretty_water_on   = FileReadByte(file, 99)
   pretty_shadows_on = FileReadByte(file, 71)&1
   skip_intro_on     = (FileReadByte(file, 71)>>1)&1
+  cursor_speed      = FileReadByte(file, 103)
+  if(cursor_speed == 0)
+    cursor_speed = 128
   cartoon_mode      = FileReadByte(file, 100)
   fastandugly_on    = FileReadByte(file, 101)
   flip_pan_on       = FileReadByte(file, 102)
@@ -61,6 +65,9 @@ Refresh()
     FileWriteByte(file, 100, cartoon_mode)
     FileWriteByte(file, 101, fastandugly_on)
     FileWriteByte(file, 102, flip_pan_on)
+    if(cursor_speed < 1)
+      cursor_speed = 1
+    FileWriteByte(file, 103, cursor_speed)
 
 
     // Save settings and mark video as needing a test if changed...
@@ -95,17 +102,23 @@ Refresh()
 
   // Note window
   i = StringLength(StringLanguage(36))
-  WindowBorder(FALSE, -0.5*i, 10.85, i, 2, BORDER_FULL)
+  WindowBorder(FALSE, -0.5*i, 11.85, i, 2, BORDER_FULL)
   WindowString(WHITE, 0.0, 0.0, StringLanguage(36))
   WindowString(WHITE, 0.0, 1.0, StringLanguage(37))
 
 
   // Main window
-  WindowBorder(FALSE, -10.0, -8.5, 20, 17, BORDER_FULL)
+  WindowBorder(FALSE, -10.0, -8.5, 20, 18, BORDER_FULL)
 
 
   // Button images
-  button_one = ButtonImage(button_one, 0.0, 15.0, 20.0, 2.0, StringLanguage(20))
+  button_one = ButtonImage(button_one, 0.0, 16.0, 20.0, 2.0, StringLanguage(20))
+
+
+  // Gamepad cursor speed...
+  WindowString(WHITE, 0.0, 15.0, StringLanguage(258))
+  cursor_speed = WindowSlider(8.0, 15.0, 12, 1, cursor_speed)
+  SystemSet(SYS_CURSORSPEED, 0, 0, cursor_speed)
 
 
   // Skip intro on/off

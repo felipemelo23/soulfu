@@ -56,8 +56,8 @@ Refresh()
   int    self, chat_value, target, length, c, child, subwin, player
   int    sizex, titlesize, chatsize, chatlength, chatoffset, makeactive
   int    old_input_active, append_all, frame_skip, alpha
-  int    i, j, type, spin, count, subtype
-  float  max, x, curx, cury, spawnx, spawny
+  int    i, j, type, spin, count, subtype, pad_map
+  float  max, x, curx, cury, spawnx, spawny, mapscale
   float  offx, screenx
 
 
@@ -285,6 +285,10 @@ Refresh()
     icon1 = WindowImage(sizex-2.0, 5.75, 3.0, 3.0, "FILE:=IMAP.RGB", StringLanguage(6), icon1)
   else
     icon1 = WindowImage(sizex-1.5, 6.25, 2.0, 2.0, "FILE:=IMAP.RGB", NULL, 0)
+  // Gamepad Back button works like clicking the map tool...
+  pad_map = SystemGet(SYS_LOCALPLAYERINPUT, 0, PLAYER_DEVICE_BUTTON_MAP)
+  if(pad_map)
+    icon1 = 255
   if(icon1 == 255)
     // Close any existing map
     subwin = FindWindow(65535, "FILE:WAUTOMAP.RUN")
@@ -295,6 +299,11 @@ Refresh()
       ButtonSound()
       curx = SystemGet(SYS_CURSORSCREENPOS, 0, 0)
       cury = SystemGet(SYS_CURSORSCREENPOS, 0, 1)
+      if(pad_map)
+        // Gamepad: top right corner of the screen, the whole map visible (it is 15 wide, from 1.5 to 16.5 tall)...
+        mapscale = SystemGet(SYS_WINDOWSCALE, 0, 0) / 600.0 + 6.0
+        curx = SystemGet(SYS_SCREENPARAMS, 0, 2) - 8.0 * mapscale
+        cury = 0.0 - mapscale
       Spawn(WINDOW, curx, cury, 1.0, "FILE:WAUTOMAP.RUN")
     icon1 = 50
 

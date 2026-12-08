@@ -255,7 +255,7 @@ Mover
 255 Reservado
 256 Reservado
 257 Reservado
-258 Reservado
+Cursor :
 Pular intro
 "Todos os animais são iguais, mas alguns animais são mais iguais que outros." -George_Orwell
 "Truques e traição são a prática dos tolos, que não têm o bom senso de ser honestos." -Benjamin_Franklin
