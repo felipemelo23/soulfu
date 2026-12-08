@@ -373,31 +373,36 @@ void gp_ui_draw_focus(void)
 {
     // Draws a frame around the focused widget...  Called after the windows are drawn, before the mouse cursor...
     int i;
-    float x0, y0, x1, y1;
+    float x0, y0, x1, y1, pulse;
+    unsigned char fill[4], edge[4];
+    int k;
 
     if(!gp_ui_active || gp_ui_free) return;
     i = gp_ui_find_focus();
     if(i < 0) return;
     if(gp_ui_widgets[i].kind == GP_KIND_ITEM) return;  // Inventory slots draw their own highlight...
-    x0 = gp_ui_widgets[i].rect.x0 - 1.0f;
-    y0 = gp_ui_widgets[i].rect.y0 - 1.0f;
-    x1 = gp_ui_widgets[i].rect.x1 + 1.0f;
-    y1 = gp_ui_widgets[i].rect.y1 + 1.0f;
+    x0 = gp_ui_widgets[i].rect.x0 - 2.0f;
+    y0 = gp_ui_widgets[i].rect.y0 - 2.0f;
+    x1 = gp_ui_widgets[i].rect.x1 + 2.0f;
+    y1 = gp_ui_widgets[i].rect.y1 + 2.0f;
+    pulse = 0.5f + 0.5f * sinf(SDL_GetTicks() * 0.006f);
+    fill[0] = 255;  fill[1] = 210;  fill[2] = 60;  fill[3] = (unsigned char) (40 + 40 * pulse);
+    edge[0] = 255;  edge[1] = 225;  edge[2] = 110;  edge[3] = (unsigned char) (170 + 85 * pulse);
     display_texture_off();
+    display_blend_trans();
+    display_color_alpha(fill);
+    display_start_fan();
+    display_vertex_xy(x0, y0);  display_vertex_xy(x1, y0);  display_vertex_xy(x1, y1);  display_vertex_xy(x0, y1);
+    display_end();
+    display_color_alpha(edge);
+    for(k = 0; k < 2; k++)
+    {
+        display_start_line_loop();
+        display_vertex_xy(x0 + k, y0 + k);  display_vertex_xy(x1 - k, y0 + k);
+        display_vertex_xy(x1 - k, y1 - k);  display_vertex_xy(x0 + k, y1 - k);
+        display_end();
+    }
     display_blend_off();
-    display_color(white);
-    display_start_line();
-    display_vertex_xy(x0, y0);  display_vertex_xy(x1, y0);
-    display_end();
-    display_start_line();
-    display_vertex_xy(x1, y0);  display_vertex_xy(x1, y1);
-    display_end();
-    display_start_line();
-    display_vertex_xy(x1, y1);  display_vertex_xy(x0, y1);
-    display_end();
-    display_start_line();
-    display_vertex_xy(x0, y1);  display_vertex_xy(x0, y0);
-    display_end();
     display_texture_on();
 }
 

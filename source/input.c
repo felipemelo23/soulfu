@@ -367,6 +367,11 @@ void input_update(void)
             }
             repeat(j, 4)
             {
+                if(j < 2 && (gp_ui_inventory_mask & (1<<i)))
+                {
+                    // (In inventory/equipment panels the weapon buttons equip the item under the cursor...)
+                    continue;
+                }
                 player_device_button_pressed[i][j] = FALSE;
                 player_device_button_unpressed[i][j] = FALSE;
             }

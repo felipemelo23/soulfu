@@ -904,7 +904,7 @@ int RowIcon(int icon_index, float x, float y)
         icon_from = 65535
         ButtonSound()
   else
-    if(joy_hit < 4 && joy_index == icon_index && icon_drag != icon_index)
+    if(joy_hit < 4 && (joy_index == icon_index || (pad_inv && mouseover && !floating)) && icon_drag != icon_index)
       // Item is selected with joystick funky thing and one of the 4 buttons was hit...
       if(item_type != ITEM_NONE)
         if(garbage_mode)
