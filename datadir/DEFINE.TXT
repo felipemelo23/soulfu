@@ -519,6 +519,7 @@
 #define MAP_ROOM_FLAG_BOSS        16
 #define MAP_ROOM_FLAG_VIRTUE      8
 #define MAP_ROOM_FLAG_OUTSIDE     4
+#define MAP_ROOM_FLAG_FOREST      2
 
 
 // For SYS_MAPROOM...

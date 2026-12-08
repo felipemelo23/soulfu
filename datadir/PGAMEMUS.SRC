@@ -9,6 +9,10 @@ int Music(int cur_room, int next_room)
   cur_flags  = MAPGEN.GetRoomFlags(cur_room)
   next_flags = MAPGEN.GetRoomFlags(next_room)
 
+  if(next_flags & MAP_ROOM_FLAG_FOREST) //The forest has its own track
+    PlayMusic("FILE:FOREST.MUS", FileReadByte("FILE:FOREST.MUS", 26), MUSIC_PLAY)
+    return TRUE
+
   if(cur_room == next_room) //From wfader, for (re)spawn/load
     if(cur_flags & MAP_ROOM_FLAG_OUTSIDE)
       PlayMusic("FILE:CUTSCENE.MUS", FileReadByte("FILE:CUTSCENE.MUS", 26), MUSIC_PLAY)
