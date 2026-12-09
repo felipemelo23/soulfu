@@ -2662,15 +2662,6 @@ void character_local_player_control(void)
                         }    
                     }
                     character_data[199] = (character_data[199] & 240) | (axis&15);  // Make sure baxis is always set for players...
-
-
-                    // Dodge button (gamepad Y)...  Script's Event() decides if the dodge is allowed...
-                    if(player_device_dodge_pressed[i] && *((unsigned short*) (character_data+42)) == 0)
-                    {
-                        player_device_dodge_pressed[i] = FALSE;
-                        character_data[67] = EVENT_DODGE;
-                        fast_run_script(main_character_script_start[character], FAST_FUNCTION_EVENT, character_data);
-                    }
                 }
                 else
                 {

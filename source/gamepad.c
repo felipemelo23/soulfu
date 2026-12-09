@@ -410,7 +410,7 @@ void gp_ui_draw_focus(void)
 void gp_ui_update(void)
 {
     // Called once per frame after input_read()...  Uses (and then clears) the widget list of the frame just drawn...
-    int slot, i, dir, held_dir, activity, a_pressed, a_released, b_pressed, typing, l3_down, x_pressed, x_released;
+    int slot, i, dir, held_dir, activity, a_pressed, a_released, b_pressed, typing, l3_down, x_pressed, x_released, rclick;
     float stick_x, stick_y, cursor_x, cursor_y, dt, left_x, left_y;
     int cursor_only, dpad;
     static unsigned int last_ticks = 0, last_activity = 0;
@@ -470,8 +470,10 @@ void gp_ui_update(void)
             cursor_y = joystick_camera_xy[slot][Y];
             activity = TRUE;
         }
-        if(joystick_button_pressed[slot][GP_BTN_X])   x_pressed = TRUE;
-        if(joystick_button_unpressed[slot][GP_BTN_X]) x_released = TRUE;
+        // Right click = X, except in inventory/equipment panels where X equips into its slot (special 1, like ZL, ZR and Y do for theirs): RB is the right click there...
+        rclick = gp_ui_inventory_mask ? GP_BTN_RB : GP_BTN_X;
+        if(joystick_button_pressed[slot][rclick])   x_pressed = TRUE;
+        if(joystick_button_unpressed[slot][rclick]) x_released = TRUE;
     }
 
 

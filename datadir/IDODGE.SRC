@@ -1,0 +1,12 @@
+//-----------------------------------------------------------------------
+int GetName()
+  STANDARD.ItemName("DODGE", "HOP TOWARD STICK", 255, 0, 0, 0, 0)
+
+//-----------------------------------------------------------------------
+// Called when item is first used...  Little low hop toward the left stick
+// (backwards with no stick input)...  See STANDARD.DodgeHop()...
+int Event()
+  if(STANDARD.DodgeHop())
+    ButtonHandled()
+  // (Don't end the last function of a script with an if...  ssc then writes a jump to address 0 and the VM runs garbage...)
+  return 0

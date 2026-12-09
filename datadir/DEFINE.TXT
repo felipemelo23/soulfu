@@ -145,7 +145,6 @@
 #define PLAYER_DEVICE_BUTTON_PANEL_UP 12
 #define PLAYER_DEVICE_BUTTON_PANEL_DOWN 13
 #define PLAYER_DEVICE_BUTTON_MAP 14
-#define PLAYER_DEVICE_BUTTON_DODGE 15
 
 // Event callback codes...
 #define EVENT_HIT_WALL         1
@@ -171,7 +170,6 @@
 #define EVENT_HIT_WAYPOINT     21
 #define EVENT_HUNGER_DAMAGED   22
 #define EVENT_NETWORK_UPDATE   23
-#define EVENT_DODGE            24
 
 
 // Damage types...
@@ -1242,7 +1240,7 @@
 #define ITEM_TALK             2
 #define ITEM_PRAY             3
 #define ITEM_KISS             4
-// 5 is unused
+#define ITEM_DODGE            5
 #define ITEM_HIDE             6
 #define ITEM_TINKER           7
 #define ITEM_GONNE            8

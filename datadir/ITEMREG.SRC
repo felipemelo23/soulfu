@@ -57,6 +57,7 @@ int Setup()
   RegisterItem(ITEM_PRAY,            "FILE:IPRAY.RUN",   "FILE:=IPRAY.RGB",    NULL,     -1, ITEM_FLAG_ITEM, 0, 0, 0, 0, 0)
   RegisterItem(ITEM_KISS,            "FILE:IKISS.RUN",   "FILE:=IKISS.RGB",    NULL,     -1, ITEM_FLAG_ITEM, 0, 0, 0, 0, 0)
   // 5 is unused
+  RegisterItem(ITEM_DODGE,           "FILE:IDODGE.RUN",  "FILE:=IDODGE.RGB",   NULL,     -1, ITEM_FLAG_ITEM, 0, 0, 0, 0, 0)
   RegisterItem(ITEM_HIDE,            "FILE:IHIDE.RUN",   "FILE:=IHIDE.RGB",    NULL,     -1, ITEM_FLAG_ITEM | ITEM_FLAG_LEFT, 0, 0, 0, 0, 0)
   RegisterItem(ITEM_TINKER,          "FILE:ITINKER.RUN", "FILE:=ITINKER.RGB",  NULL,     -1, ITEM_FLAG_ITEM, 0, 0, 0, 0, 0)
   RegisterItem(ITEM_GONNE,           "FILE:IGONNE.RUN",  "FILE:=IGONNE.RGB",   NULL,      0, ITEM_FLAG_RIGHT, 0, 0, 15, 0, 0)

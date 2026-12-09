@@ -85,11 +85,11 @@ int joystick_instance_id[MAX_JOYSTICK];         // SDL instance id of each open 
 float joystick_camera_xy[MAX_JOYSTICK][2];      // Gamepad right stick, -1.0 to 1.0...
 unsigned char joystick_trigger_down[MAX_JOYSTICK][2];  // Gamepad LT, RT...
 // Fixed gamepad action buttons, in PLAYER_DEVICE_BUTTON_LEFT, RIGHT, SPECIAL1, SPECIAL2, ITEMS order...
-// Left weapon = ZL (left trigger), right weapon = ZR (right trigger), jump = B, action = A.  X, Y and the Items slot have
-// no button (D-pad down is the inventory button)...
-static const unsigned char gp_action_button[5] = { GP_BTN_LT, GP_BTN_RT, GP_BTN_B, GP_BTN_A, 255 };
+// Left weapon = ZL (left trigger), right weapon = ZR (right trigger), special 1 (jump) = X, special 2 (talk) = Y.  A and B
+// are the menu buttons (activate, cancel), so they can't be actions: equipping items in the inventory needs them.
+// The Items slot has no button (D-pad down is the inventory button)...
+static const unsigned char gp_action_button[5] = { GP_BTN_LT, GP_BTN_RT, GP_BTN_X, GP_BTN_Y, 255 };
 unsigned char player_device_map_pressed = FALSE;  // Gamepad Back (Select) just pressed: open/close the map...
-unsigned char player_device_dodge_pressed[MAX_LOCAL_PLAYER];  // Gamepad Y just pressed: character should dodge (hop backwards)...
 unsigned char player_device_panel_pressed[MAX_LOCAL_PLAYER][4];  // Gamepad D-pad left, right, up, down just pressed...
 void gamepad_open(int device_index, int slot);
 void gamepad_close(int slot);
@@ -257,7 +257,6 @@ void input_update(void)
     {
         player_device_inventory_toggle[i] = FALSE;
         player_device_inventory_down[i] = FALSE;
-        player_device_dodge_pressed[i] = FALSE;
         repeat(j, 4)
         {
             player_device_panel_pressed[i][j] = FALSE;
@@ -271,7 +270,6 @@ void input_update(void)
                 player_device_panel_pressed[i][0] = joystick_button_pressed[joystick][GP_BTN_DLEFT];
                 player_device_panel_pressed[i][1] = joystick_button_pressed[joystick][GP_BTN_DRIGHT];
                 player_device_panel_pressed[i][2] = joystick_button_pressed[joystick][GP_BTN_DUP];
-                player_device_dodge_pressed[i] = joystick_button_pressed[joystick][GP_BTN_Y];
                 // D-pad down is another inventory button (same as LB)...
                 player_device_inventory_toggle[i] |= joystick_button_pressed[joystick][GP_BTN_DDOWN];
                 player_device_inventory_down[i] |= joystick_button_down[joystick][GP_BTN_DDOWN];
@@ -357,13 +355,11 @@ void input_update(void)
                     button = player_device_button[i][PLAYER_DEVICE_BUTTON_ITEMS] % MAX_KEY;
                     player_device_inventory_toggle[i] = key_pressed[button];
                     player_device_inventory_down[i] = key_down[button];
-                    player_device_dodge_pressed[i] = key_pressed[SDL_SCANCODE_Y];  // Fixed key for the dodge (test)...
                 }
             }
         }
         if(player_device_type[i] > 1 && (gp_ui_active || gp_ui_cursor) && joystick_is_gamepad[(player_device_type[i]-2) & (MAX_JOYSTICK-1)])
         {
-            player_device_dodge_pressed[i] = FALSE;
             // A menu (or the free cursor) is using the gamepad...  Don't attack, use items...  And in a menu don't walk either...
             if(gp_ui_active)
             {
@@ -372,9 +368,9 @@ void input_update(void)
             }
             repeat(j, 4)
             {
-                if(j < 2 && (gp_ui_inventory_mask & (1<<i)))
+                if(gp_ui_inventory_mask & (1<<i))
                 {
-                    // (In inventory/equipment panels the weapon buttons equip the item under the cursor...)
+                    // (In inventory/equipment panels the four slot buttons equip the item under the cursor into their slot...)
                     continue;
                 }
                 player_device_button_pressed[i][j] = FALSE;
