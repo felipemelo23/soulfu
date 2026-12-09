@@ -2124,7 +2124,8 @@ int Event()
   if(self.event == EVENT_DODGE)
     // Little low hop (gamepad Y) toward the stick, or backwards...  Only from the ground, when free to act...
     if(self.hits > 0 && self.pttimer == 0 && (self.action == ACTION_STAND || self.action == ACTION_WALK) && (self.flags & (CHAR_ON_GROUND | CHAR_ON_PLATFORM)) && !(self.flags & CHAR_IN_WATER))
-      self.action = ACTION_JUMP_BEGIN
+      // (ACTION_JUMP, not JUMP_BEGIN: items only allow attacks/spells during STAND, WALK, JUMP or DOUBLE...)
+      self.action = ACTION_JUMP
       self.daction = ACTION_JUMP
       // Higher DEX = higher & longer hop...  (Constant horizontal speed, engine holds it while dodge timer runs...)
       dex = self.dex
