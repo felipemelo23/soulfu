@@ -2038,6 +2038,40 @@ void character_update_all()
 
 
 
+            // Dodge hop...  Hold a constant horizontal velocity (so the hop is a clean parabola, not
+            // the jump animation's friction/forward motion) until we land...
+            // (218 = frames left in the air, safety timeout...  255 = just landed, stand still until the landing animation ends...)
+            if(character_data[218] == 255)
+            {
+                if(character_data[65] == ACTION_JUMP_END && on_ground)
+                {
+                    velocity_xyz[X] = 0.0f;
+                    velocity_xyz[Y] = 0.0f;
+                }
+                else
+                {
+                    character_data[218] = 0;
+                }
+            }
+            else if(character_data[218] > 0)
+            {
+                if(on_ground && character_data[218] < 59)  // (Not the launch frame...  Can't check velocity Z here, the ground bounce already flipped it...)
+                {
+                    // Landed...  Kill the horizontal speed and the landing animation's forward lunge...
+                    velocity_xyz[X] = 0.0f;
+                    velocity_xyz[Y] = 0.0f;
+                    character_data[218] = 255;
+                }
+                else
+                {
+                    character_data[218]--;
+                    velocity_xyz[X] = (((int) character_data[220]) - 128) * 0.01f;
+                    velocity_xyz[Y] = (((int) character_data[221]) - 128) * 0.01f;
+                }
+            }
+
+
+
             // Do frame events and callback...
             if(frame_event_flags&15)
             {
@@ -2628,6 +2662,15 @@ void character_local_player_control(void)
                         }    
                     }
                     character_data[199] = (character_data[199] & 240) | (axis&15);  // Make sure baxis is always set for players...
+
+
+                    // Dodge button (gamepad Y)...  Script's Event() decides if the dodge is allowed...
+                    if(player_device_dodge_pressed[i] && *((unsigned short*) (character_data+42)) == 0)
+                    {
+                        player_device_dodge_pressed[i] = FALSE;
+                        character_data[67] = EVENT_DODGE;
+                        fast_run_script(main_character_script_start[character], FAST_FUNCTION_EVENT, character_data);
+                    }
                 }
                 else
                 {

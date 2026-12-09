@@ -145,6 +145,7 @@
 #define PLAYER_DEVICE_BUTTON_PANEL_UP 12
 #define PLAYER_DEVICE_BUTTON_PANEL_DOWN 13
 #define PLAYER_DEVICE_BUTTON_MAP 14
+#define PLAYER_DEVICE_BUTTON_DODGE 15
 
 // Event callback codes...
 #define EVENT_HIT_WALL         1
@@ -170,6 +171,7 @@
 #define EVENT_HIT_WAYPOINT     21
 #define EVENT_HUNGER_DAMAGED   22
 #define EVENT_NETWORK_UPDATE   23
+#define EVENT_DODGE            24
 
 
 // Damage types...
@@ -949,6 +951,9 @@
 #proper flyfric    F   212  // char (Flying friction...  Defaults to 0.95 on spawn)
 #proper eflags     B   216  // char (Enchantment flags...)
 #proper manacst    B   217  // char (Number of stat points required for mana - usually 5)
+#proper dodge      B   218  // char (Dodge hop frames left...  While > 0 the engine holds dodgex/dodgey as horizontal velocity)
+#proper dodgex     B   220  // char (Dodge hop x velocity * 100, plus 128)
+#proper dodgey     B   221  // char (Dodge hop y velocity * 100, plus 128)
 
 #proper lastx      F   12   // part
 #proper lasty      F   16   // part

@@ -128,6 +128,7 @@ SF_EXTERN unsigned short player_device_button[MAX_LOCAL_PLAYER][MAX_PLAYER_DEVIC
 #define PLAYER_DEVICE_BUTTON_PANEL_UP 12
 #define PLAYER_DEVICE_BUTTON_PANEL_DOWN 13
 #define PLAYER_DEVICE_BUTTON_MAP 14
+#define PLAYER_DEVICE_BUTTON_DODGE 15  // Gamepad Y...  Not remappable (virtual slot, like MAP)
 SF_EXTERN unsigned char player_device_button_pressed[MAX_LOCAL_PLAYER][4];  // One if button was just pressed, zero if not...
 SF_EXTERN unsigned char player_device_button_unpressed[MAX_LOCAL_PLAYER][4];  // One if button was just let up, zero if not...
 SF_EXTERN unsigned char player_device_button_pressed_copy[MAX_LOCAL_PLAYER][4];
@@ -370,6 +371,7 @@ SF_EXTERN unsigned char global_button_handled ; // = FALSE;
 #define EVENT_HIT_WAYPOINT     21
 #define EVENT_HUNGER_DAMAGED   22
 #define EVENT_NETWORK_UPDATE   23
+#define EVENT_DODGE            24
 
 
 

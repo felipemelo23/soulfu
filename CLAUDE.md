@@ -74,7 +74,7 @@ Files to touch: `language/<NAME>.txt` (Latin-1, same 329 lines/numbering as `ENG
 
 - `source/input.c` / `source/gamepad.c` open pads with `SDL_GameController` and write them into the same `joystick_*` arrays as old joysticks,
   using fixed virtual button indices (`GP_BTN_*` in `source/gamepad_logic.h`, 16 of them). `joystick_is_gamepad[slot]` tells them apart; the mapping is
-  fixed (ZL = left weapon, ZR = right weapon, B = jump, A = action, X/Y unused, D-pad down = inventory, D-pad left/right/up = status panels, Back = map in the top right corner, Start = Escape, left stick = move, right stick = camera, LB/RB = zoom) and
+  fixed (ZL = left weapon, ZR = right weapon, B = jump, A = action, Y = dodge (low hop backwards: `player_device_dodge_pressed` -> `EVENT_DODGE` -> `STANDARD.SRC` `Event()`; virtual slot `PLAYER_DEVICE_BUTTON_DODGE`, not remappable; keyboard players: fixed key Y), X unused, D-pad down = inventory, D-pad left/right/up = status panels, Back = map in the top right corner, Start = Escape, left stick = move, right stick = camera, LB/RB = zoom) and
   `CONFIG.DAT` is untouched. The player's device must still be set to a joystick in the controls window (one time).
 - Pure logic (dead zone, focus neighbour, key repeat) lives in `source/gamepad_logic.h` and is tested with `make test`.
 - Menus: widgets call `gp_ui_register(kind, x0, y0, x1, y1, object, item, sub)` while their window is drawn (see `WINDOWIMAGE`, `WINDOWSLIDER`,
