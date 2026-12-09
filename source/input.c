@@ -85,9 +85,10 @@ int joystick_instance_id[MAX_JOYSTICK];         // SDL instance id of each open 
 float joystick_camera_xy[MAX_JOYSTICK][2];      // Gamepad right stick, -1.0 to 1.0...
 unsigned char joystick_trigger_down[MAX_JOYSTICK][2];  // Gamepad LT, RT...
 // Fixed gamepad action buttons, in PLAYER_DEVICE_BUTTON_LEFT, RIGHT, SPECIAL1, SPECIAL2, ITEMS order...
-// Left weapon = ZL (left trigger), right weapon = ZR (right trigger), jump = B, action = A.  X, Y and the Items slot have
-// no button (D-pad down is the inventory button)...
-static const unsigned char gp_action_button[5] = { GP_BTN_LT, GP_BTN_RT, GP_BTN_B, GP_BTN_A, 255 };
+// Left weapon = ZL (left trigger), right weapon = ZR (right trigger), special 1 (jump) = X, special 2 (talk) = Y.  A and B
+// are the menu buttons (activate, cancel), so they can't be actions: equipping items in the inventory needs them.
+// The Items slot has no button (D-pad down is the inventory button)...
+static const unsigned char gp_action_button[5] = { GP_BTN_LT, GP_BTN_RT, GP_BTN_X, GP_BTN_Y, 255 };
 unsigned char player_device_map_pressed = FALSE;  // Gamepad Back (Select) just pressed: open/close the map...
 unsigned char player_device_panel_pressed[MAX_LOCAL_PLAYER][4];  // Gamepad D-pad left, right, up, down just pressed...
 void gamepad_open(int device_index, int slot);
@@ -367,9 +368,9 @@ void input_update(void)
             }
             repeat(j, 4)
             {
-                if(j < 2 && (gp_ui_inventory_mask & (1<<i)))
+                if(gp_ui_inventory_mask & (1<<i))
                 {
-                    // (In inventory/equipment panels the weapon buttons equip the item under the cursor...)
+                    // (In inventory/equipment panels the four slot buttons equip the item under the cursor into their slot...)
                     continue;
                 }
                 player_device_button_pressed[i][j] = FALSE;

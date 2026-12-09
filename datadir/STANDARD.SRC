@@ -1475,6 +1475,46 @@ DamageAction()
 
 
 //-----------------------------------------------------------------------
+// <ZZ> Dodge...  Little low hop toward where the left stick points (backwards
+//      if there's no stick input)...  Used by the Dodge item (IDODGE)...  Attacks,
+//      bows and spells still work in the middle of the hop...
+int DodgeHop()
+  int self, index, child, dex
+  float angle, x, y, z, size, dx, dy, dis
+  self = FindSelf()
+  if(self.hits > 0 && self.pttimer == 0 && (self.action == ACTION_STAND || self.action == ACTION_WALK) && (self.flags & (CHAR_ON_GROUND | CHAR_ON_PLATFORM)) && !(self.flags & CHAR_IN_WATER))
+    // (ACTION_JUMP, not JUMP_BEGIN: items only allow attacks/spells during STAND, WALK, JUMP or DOUBLE...)
+    self.action = ACTION_JUMP
+    self.daction = ACTION_JUMP
+
+    // Higher DEX = higher & longer hop...  (Constant horizontal speed, engine holds it while the dodge timer runs...)
+    dex = self.dex
+    if(dex > 50)
+      dex = 50
+    x = 0.45 + (dex * 0.005)
+
+    // Direction = where the left stick points (goto point is set from the stick, relative to the camera)...
+    // No stick = backwards...
+    dx = self.gotox - self.x
+    dy = self.gotoy - self.y
+    dis = sqrt(dx*dx + dy*dy)
+    if(dis > 1.0)
+      self.vx = (dx/dis) * x
+      self.vy = (dy/dis) * x
+    else
+      self.vx = self.frontx * -x
+      self.vy = self.fronty * -x
+    self.vz = 0.38 + (dex * 0.0035)
+    self.dodgex = 128 + (self.vx * 100.0)
+    self.dodgey = 128 + (self.vy * 100.0)
+    self.dodge = 60  // Safety timeout (frames)...  Engine ends the dodge when we land...
+    self.flags = self.flags | CHAR_FALL_ON
+    self.flags = self.flags & (65535-CHAR_ON_PLATFORM)
+    PlaySound("FILE:JUMP.RAW", 450, 200)
+    return TRUE
+  return FALSE
+
+//-----------------------------------------------------------------------
 int ButtonEvent()
   int self, event
   self = FindSelf()

@@ -1133,6 +1133,7 @@ int Spawn()
   self.eqspec1 = ITEM_JUMP
   self.eqspec2 = ITEM_TALK
   self.item00 = ITEM_PRAY
+  self.item08 = ITEM_DODGE
   self.food = MAX_FOOD - (RollDice(1, 30)*30)  // Ten minutes before hunger...
 
   ModelSetup()

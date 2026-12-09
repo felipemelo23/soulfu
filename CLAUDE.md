@@ -74,7 +74,7 @@ Files to touch: `language/<NAME>.txt` (Latin-1, same 329 lines/numbering as `ENG
 
 - `source/input.c` / `source/gamepad.c` open pads with `SDL_GameController` and write them into the same `joystick_*` arrays as old joysticks,
   using fixed virtual button indices (`GP_BTN_*` in `source/gamepad_logic.h`, 16 of them). `joystick_is_gamepad[slot]` tells them apart; the mapping is
-  fixed (ZL = left weapon, ZR = right weapon, B = jump, A = action, X/Y unused, D-pad down = inventory, D-pad left/right/up = status panels, Back = map in the top right corner, Start = Escape, left stick = move, right stick = camera, LB/RB = zoom) and
+  fixed (ZL = left weapon, ZR = right weapon, X = special 1 (jump), Y = special 2 (talk), A/B = menu only (activate/cancel, not game actions), D-pad down = inventory, D-pad left/right/up = status panels, Back = map in the top right corner, Start = Escape, left stick = move, right stick = camera, LB/RB = zoom) and
   `CONFIG.DAT` is untouched. The player's device must still be set to a joystick in the controls window (one time).
 - Pure logic (dead zone, focus neighbour, key repeat) lives in `source/gamepad_logic.h` and is tested with `make test`.
 - Menus: widgets call `gp_ui_register(kind, x0, y0, x1, y1, object, item, sub)` while their window is drawn (see `WINDOWIMAGE`, `WINDOWSLIDER`,
@@ -83,4 +83,12 @@ Files to touch: `language/<NAME>.txt` (Latin-1, same 329 lines/numbering as `ENG
 - To make a new kind of widget navigable, register it in its opcode; no script changes are needed.
 - Test shell note: there is no `timeout`; run `./soulfu &`, `sleep`, `kill`.
 - Inventory/equipment: while a WSTATUS panel is open (`SYS_PADINVENTORY`), its slots (`RowIcon`, sentinel alt text `2` = `GP_KIND_ITEM`) are focus targets.
-  A picks up (mouse button held) and A again drops, B cancels or closes the panel, X is a right click (use/equip). Alt text `1` = plain button.
+  A picks up (mouse button held) and A again drops, B cancels or closes the panel, ZL/ZR/X/Y over an item equip it into that slot (left, right, special 1, special 2), RB is a right click (use/equip), X is a right click only in other menus. Alt text `1` = plain button.
+
+## Dodge
+
+- `ITEM_DODGE` (id 5, `datadir/IDODGE.SRC`) is a normal item like Talk: equip it in any of the 4 action slots (it starts in the inventory, `item08`, of new
+  characters; existing saved characters don't get it). It hops toward the left stick (backwards with no stick) and attacks/spells still work during the hop.
+- The hop uses `ACTION_JUMP` on purpose (items only accept STAND/WALK/JUMP/DOUBLE). The script sets `dodge` (safety timer), `dodgex`, `dodgey` (velocity * 100 + 128,
+  character bytes 218/220/221); `charact.c` holds that constant horizontal velocity until landing, then stands still until `ACTION_JUMP_END` ends.
+- The icon `=IDODGE.PCX` is a placeholder (the Jump icon with red/blue swapped).

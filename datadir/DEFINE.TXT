@@ -949,6 +949,9 @@
 #proper flyfric    F   212  // char (Flying friction...  Defaults to 0.95 on spawn)
 #proper eflags     B   216  // char (Enchantment flags...)
 #proper manacst    B   217  // char (Number of stat points required for mana - usually 5)
+#proper dodge      B   218  // char (Dodge hop frames left...  While > 0 the engine holds dodgex/dodgey as horizontal velocity)
+#proper dodgex     B   220  // char (Dodge hop x velocity * 100, plus 128)
+#proper dodgey     B   221  // char (Dodge hop y velocity * 100, plus 128)
 
 #proper lastx      F   12   // part
 #proper lasty      F   16   // part
@@ -1237,7 +1240,7 @@
 #define ITEM_TALK             2
 #define ITEM_PRAY             3
 #define ITEM_KISS             4
-// 5 is unused
+#define ITEM_DODGE            5
 #define ITEM_HIDE             6
 #define ITEM_TINKER           7
 #define ITEM_GONNE            8

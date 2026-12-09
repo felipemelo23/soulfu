@@ -2038,6 +2038,40 @@ void character_update_all()
 
 
 
+            // Dodge hop...  Hold a constant horizontal velocity (so the hop is a clean parabola, not
+            // the jump animation's friction/forward motion) until we land...
+            // (218 = frames left in the air, safety timeout...  255 = just landed, stand still until the landing animation ends...)
+            if(character_data[218] == 255)
+            {
+                if(character_data[65] == ACTION_JUMP_END && on_ground)
+                {
+                    velocity_xyz[X] = 0.0f;
+                    velocity_xyz[Y] = 0.0f;
+                }
+                else
+                {
+                    character_data[218] = 0;
+                }
+            }
+            else if(character_data[218] > 0)
+            {
+                if(on_ground && character_data[218] < 59)  // (Not the launch frame...  Can't check velocity Z here, the ground bounce already flipped it...)
+                {
+                    // Landed...  Kill the horizontal speed and the landing animation's forward lunge...
+                    velocity_xyz[X] = 0.0f;
+                    velocity_xyz[Y] = 0.0f;
+                    character_data[218] = 255;
+                }
+                else
+                {
+                    character_data[218]--;
+                    velocity_xyz[X] = (((int) character_data[220]) - 128) * 0.01f;
+                    velocity_xyz[Y] = (((int) character_data[221]) - 128) * 0.01f;
+                }
+            }
+
+
+
             // Do frame events and callback...
             if(frame_event_flags&15)
             {
